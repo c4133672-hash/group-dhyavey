@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dhyavey Wellness Group — Management Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/SheetJS/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --teal-950:#0d2b2b;--teal-900:#143838;--teal-800:#1a4a4a;--teal-700:#235e5e;--teal-600:#2f7575;
+  --cream:#f7f3ec;--cream-dim:#efe9dd;--paper:#fffdf9;
+  --gold:#c9a468;--gold-light:#e3cda0;
+  --charcoal:#2b2b2b;--ink-soft:#5c5650;
+  --sage:#7d9c87;--rose:#b9695f;
+  --line:rgba(26,74,74,0.14);
+  --shadow-soft:0 1px 2px rgba(13,43,43,0.06),0 8px 24px -8px rgba(13,43,43,0.12);
+  --shadow-lift:0 4px 10px rgba(13,43,43,0.08),0 24px 48px -16px rgba(13,43,43,0.22);
+  --radius:14px;--serif:'Cormorant Garamond',serif;--sans:'Inter',-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--sans);background:var(--cream);color:var(--charcoal);-webkit-font-smoothing:antialiased;min-height:100vh;}
+.app{display:none;min-height:100vh;}
+.app.active{display:block;}
+
+/* LOGIN */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--teal-950);position:relative;overflow:hidden;}
+#login-screen::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 800px 800px at 50% -10%,rgba(201,164,104,0.14),transparent 60%),radial-gradient(ellipse 600px 600px at 100% 100%,rgba(35,94,94,0.5),transparent 60%);}
+.login-card{position:relative;z-index:1;width:min(440px,90vw);background:var(--paper);border-radius:20px;padding:48px 40px 36px;box-shadow:0 30px 80px -20px rgba(0,0,0,0.5);text-align:center;animation:riseIn .7s cubic-bezier(.16,1,.3,1) both;}
+@keyframes riseIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.login-mark{width:54px;height:54px;margin:0 auto 18px;color:var(--teal-800);}
+.login-mark svg{width:100%;height:100%;}
+.brand-name{font-family:var(--serif);font-weight:600;font-size:2.1rem;letter-spacing:0.04em;color:var(--teal-900);}
+.brand-sub{font-size:0.68rem;letter-spacing:0.28em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-top:6px;}
+.login-tagline{margin-top:18px;font-family:var(--serif);font-style:italic;font-size:1rem;color:var(--ink-soft);}
+.login-form{margin-top:30px;text-align:left;display:flex;flex-direction:column;gap:16px;}
+.role-toggle{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:4px;}
+.role-toggle button{flex:1;border:none;background:var(--cream);padding:11px;font-size:.85rem;font-weight:700;cursor:pointer;color:var(--ink-soft);font-family:var(--sans);}
+.role-toggle button.active{background:var(--teal-800);color:var(--cream);}
+.field label{display:block;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:7px;}
+.field select,.field input{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);font-family:var(--sans);font-size:.95rem;background:var(--cream);color:var(--charcoal);}
+.field select:focus,.field input:focus{outline:none;border-color:var(--teal-700);background:var(--paper);}
+.btn{appearance:none;border:none;cursor:pointer;font-family:var(--sans);font-weight:700;font-size:.92rem;letter-spacing:.02em;border-radius:10px;padding:13px 20px;transition:transform .15s,box-shadow .15s,background .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+.btn-primary{background:var(--teal-800);color:var(--cream);margin-top:6px;}
+.btn-primary:hover{background:var(--teal-700);box-shadow:var(--shadow-lift);transform:translateY(-1px);}
+.btn-gold{background:var(--gold);color:var(--teal-950);}
+.btn-gold:hover{background:var(--gold-light);transform:translateY(-1px);}
+.btn-ghost{background:transparent;color:var(--teal-800);border:1.5px solid var(--line);}
+.btn-ghost:hover{background:var(--cream);}
+.btn-danger{background:var(--rose);color:#fff;}
+.btn-danger:hover{background:#a4564c;}
+.login-hint{margin-top:18px;font-size:.78rem;color:#a39c8e;}
+.login-error{margin-top:12px;font-size:.82rem;color:var(--rose);font-weight:600;min-height:1em;}
+
+/* TOPBAR */
+.topbar{position:sticky;top:0;z-index:50;background:var(--teal-900);color:var(--cream);display:flex;align-items:center;justify-content:space-between;padding:14px 28px;box-shadow:0 2px 16px rgba(0,0,0,0.18);}
+.topbar-left{display:flex;align-items:center;gap:12px;}
+.topbar-mark{width:30px;height:30px;color:var(--gold-light);}
+.topbar-mark svg{width:100%;height:100%;}
+.topbar-title{font-family:var(--serif);font-size:1.28rem;font-weight:600;letter-spacing:.02em;}
+.topbar-title .sub{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-light);display:block;margin-top:-2px;font-family:var(--sans);font-weight:600;}
+.topbar-right{display:flex;align-items:center;gap:14px;font-size:.85rem;}
+.outlet-switcher select{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:var(--cream);border-radius:100px;padding:8px 16px;font-size:.83rem;font-weight:600;font-family:var(--sans);}
+.staff-pill{background:rgba(255,255,255,.08);border-radius:100px;padding:7px 16px;display:flex;align-items:center;gap:8px;}
+.staff-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--sage);}
+.logout-link{color:var(--cream);opacity:.75;cursor:pointer;font-weight:600;text-decoration:none;}
+.logout-link:hover{opacity:1;text-decoration:underline;}
+
+.tabs{display:flex;gap:4px;padding:0 28px;background:var(--teal-800);overflow-x:auto;}
+.tab{padding:13px 18px;font-size:.85rem;font-weight:600;color:rgba(247,243,236,.65);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:.15s;}
+.tab:hover{color:var(--cream);}
+.tab.active{color:var(--cream);border-bottom-color:var(--gold);}
+
+.shell{max-width:1360px;margin:0 auto;padding:32px 28px 80px;}
+.view{display:none;}
+.view.active{display:block;animation:fadeUp .4s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.page-head{margin-bottom:26px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;}
+.page-head h1{font-family:var(--serif);font-size:2rem;font-weight:600;color:var(--teal-900);}
+.page-head p{color:var(--ink-soft);font-size:.92rem;margin-top:4px;}
+
+.panel{background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow-soft);border:1px solid var(--line);}
+.panel-pad{padding:26px 26px 24px;}
+.panel-head{font-family:var(--serif);font-size:1.18rem;font-weight:600;color:var(--teal-900);display:flex;align-items:center;gap:8px;margin-bottom:18px;}
+.panel-head .num{width:24px;height:24px;border-radius:50%;background:var(--teal-800);color:var(--cream);font-family:var(--sans);font-size:.7rem;font-weight:800;display:flex;align-items:center;justify-content:center;}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-grid .full{grid-column:1/-1;}
+.field-sm label{display:block;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px;}
+.field-sm select,.field-sm input{width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-family:var(--sans);font-size:.9rem;background:var(--cream);color:var(--charcoal);}
+.field-sm select:focus,.field-sm input:focus{outline:none;border-color:var(--teal-700);background:var(--paper);}
+.therapy-price-hint{font-size:.74rem;color:var(--gold);font-weight:600;margin-top:5px;}
+.divider-label{display:flex;align-items:center;gap:10px;margin:22px 0 14px;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-700);}
+.divider-label::after{content:'';flex:1;height:1px;background:var(--line);}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.pay-field{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--cream);}
+.pay-field label{display:flex;align-items:center;gap:6px;font-size:.74rem;font-weight:700;color:var(--ink-soft);margin-bottom:5px;}
+.pay-field input{width:100%;border:none;background:transparent;font-size:1rem;font-weight:700;color:var(--teal-900);font-family:var(--sans);}
+.pay-field input:focus{outline:none;}
+.discount-row{display:flex;gap:10px;align-items:flex-end;margin-top:14px;}
+.discount-row .field-sm{flex:1;}
+.discount-type{display:flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;}
+.discount-type button{border:none;background:var(--cream);padding:10px 14px;font-size:.8rem;font-weight:700;cursor:pointer;color:var(--ink-soft);font-family:var(--sans);}
+.discount-type button.active{background:var(--teal-800);color:var(--cream);}
+
+.summary-strip{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:10px;margin-top:20px;}
+.summary-strip .item{background:var(--cream);border-radius:10px;padding:12px 14px;}
+.summary-strip .item.total{background:var(--teal-900);}
+.summary-strip .item .lab{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);}
+.summary-strip .item.total .lab{color:rgba(247,243,236,.7);}
+.summary-strip .item .val{font-size:1.3rem;font-weight:800;color:var(--teal-900);font-family:var(--serif);margin-top:3px;}
+.summary-strip .item.total .val{color:var(--gold-light);}
+.submit-row{display:flex;gap:12px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap;}
+
+.billing-grid{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start;}
+.wa-wrap{position:sticky;top:80px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-soft);overflow:hidden;}
+.wa-header{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--teal-800);color:var(--cream);}
+.wa-avatar{width:36px;height:36px;border-radius:50%;background:var(--teal-600);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;flex-shrink:0;}
+.wa-header .name{font-weight:700;font-size:.9rem;}
+.wa-header .status{font-size:.72rem;opacity:.65;margin-top:1px;}
+.wa-bubble-wrap{padding:16px;background:#e5ddd5;min-height:200px;max-height:480px;overflow-y:auto;}
+.wa-bubble{background:white;border-radius:8px 8px 8px 2px;padding:12px 14px;font-size:.8rem;line-height:1.7;white-space:pre-wrap;font-family:monospace;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.1);}
+.wa-time{text-align:right;font-size:.7rem;color:#8a9da0;margin-top:5px;}
+
+.stat-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.stat-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 16px;box-shadow:var(--shadow-soft);}
+.stat-card.gold{background:var(--teal-900);}
+.stat-card .lab{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);}
+.stat-card.gold .lab{color:rgba(247,243,236,.6);}
+.stat-card .val{font-family:var(--serif);font-size:1.55rem;font-weight:700;color:var(--teal-900);margin-top:4px;}
+.stat-card.gold .val{color:var(--gold-light);}
+
+.day-controls{margin-bottom:20px;}
+.entries-list{display:flex;flex-direction:column;gap:10px;}
+.entry-row{background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:14px 18px;display:grid;grid-template-columns:28px 1fr auto auto auto;gap:12px;align-items:center;box-shadow:var(--shadow-soft);}
+.entry-row.entry-comp{border-left:3px solid var(--gold);}
+.entry-row .seq{font-family:var(--serif);font-weight:700;font-size:1.1rem;color:var(--teal-800);}
+.entry-row .who{font-weight:700;font-size:.95rem;color:var(--charcoal);}
+.entry-row .meta{font-size:.78rem;color:var(--ink-soft);margin-top:2px;}
+.entry-row .amt{font-weight:800;font-size:1.05rem;color:var(--teal-800);white-space:nowrap;}
+.del{background:none;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:.75rem;font-weight:700;cursor:pointer;color:var(--ink-soft);font-family:var(--sans);}
+.del:hover{background:var(--cream-dim);}
+.comp-badge{background:var(--gold);color:var(--teal-950);font-size:.65rem;padding:2px 7px;border-radius:20px;font-weight:800;letter-spacing:.04em;vertical-align:middle;margin-left:4px;}
+
+/* OUTLET GRID (owner home) */
+.outlet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;}
+.outlet-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px 20px;cursor:pointer;transition:transform .18s,box-shadow .18s;box-shadow:var(--shadow-soft);}
+.outlet-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift);}
+.outlet-card .loc{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal-600);margin-bottom:4px;}
+.outlet-card .name{font-family:var(--serif);font-size:1.25rem;font-weight:600;color:var(--teal-900);margin-bottom:10px;}
+.outlet-card .num{font-size:1.55rem;font-weight:800;color:var(--teal-800);font-family:var(--serif);}
+.outlet-card .sub{font-size:.78rem;color:var(--ink-soft);margin-top:3px;}
+.bar-track{background:var(--line);border-radius:4px;height:5px;margin-top:12px;overflow:hidden;}
+.bar-fill{height:100%;background:var(--sage);border-radius:4px;transition:width .5s ease;}
+.outlet-mini-stats{display:flex;gap:14px;margin-top:12px;font-size:.78rem;color:var(--ink-soft);}
+.outlet-cta{margin-top:12px;font-size:.72rem;font-weight:700;color:var(--teal-700);letter-spacing:.04em;text-transform:uppercase;}
+.group-progress-wrap{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:22px;box-shadow:var(--shadow-soft);}
+.group-prog-label{display:flex;justify-content:space-between;font-size:.82rem;font-weight:600;color:var(--ink-soft);margin-bottom:10px;}
+
+.final-grid{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start;}
+.target-bar-track{background:var(--line);border-radius:6px;height:8px;overflow:hidden;margin:12px 0 6px;}
+.target-bar-fill{height:100%;background:var(--sage);border-radius:6px;transition:width .5s ease;}
+.target-bar-labels{display:flex;justify-content:space-between;font-size:.78rem;color:var(--ink-soft);font-weight:600;}
+
+.chart-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow-soft);margin-bottom:20px;}
+.chart-card .chart-title{font-family:var(--serif);font-size:1.1rem;font-weight:600;color:var(--teal-900);margin-bottom:14px;}
+.chart-wrap{position:relative;height:280px;}
+.leaderboard-row{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem;}
+.leaderboard-row:last-child{border-bottom:none;}
+.leaderboard-row .rank{font-family:var(--serif);font-weight:700;color:var(--gold);}
+.leaderboard-row .amt{font-weight:800;color:var(--teal-800);}
+.export-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
+
+.settings-card{max-width:720px;}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);gap:12px;}
+.settings-row:last-child{border-bottom:none;}
+.settings-row .lab{font-weight:600;font-size:.92rem;color:var(--teal-900);}
+.settings-row .desc{font-size:.78rem;color:var(--ink-soft);margin-top:2px;}
+table.menu-table{width:100%;border-collapse:collapse;font-size:.86rem;}
+table.menu-table th{text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);padding:8px 6px;border-bottom:1px solid var(--line);}
+table.menu-table td{padding:8px 6px;border-bottom:1px solid var(--line);}
+table.menu-table input{width:100%;padding:6px 8px;border-radius:6px;border:1px solid var(--line);font-size:.85rem;background:var(--cream);}
+
+.empty-state{text-align:center;padding:60px 20px;color:var(--ink-soft);font-size:.95rem;}
+
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--teal-950);color:var(--cream);padding:13px 24px;border-radius:100px;font-size:.88rem;font-weight:600;box-shadow:0 12px 32px rgba(0,0,0,.3);opacity:0;transition:all .3s ease;pointer-events:none;z-index:200;display:flex;align-items:center;gap:8px;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast .tick{color:var(--sage);font-weight:800;}
+
+@media(max-width:900px){.billing-grid,.final-grid{grid-template-columns:1fr;}.wa-wrap{position:static;}}
+@media(max-width:640px){.form-grid,.pay-grid{grid-template-columns:1fr;}.summary-strip{grid-template-columns:1fr;gap:8px;}.stat-cards{grid-template-columns:1fr 1fr;}.topbar{padding:12px 16px;flex-wrap:wrap;gap:8px;}.shell{padding:22px 14px 60px;}.outlet-grid{grid-template-columns:1fr;}.entry-row{grid-template-columns:24px 1fr;grid-template-areas:"seq who" "amt amt" "del del";}}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-mark">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 5 L58 42 L95 50 L58 58 L50 95 L42 58 L5 50 L42 42 Z" fill="currentColor" opacity="0.92"/>
+        <circle cx="50" cy="50" r="11" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <path d="M50 39 Q61 39 61 50 Q61 61 50 61" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="brand-name">Dhyavey Group</div>
+    <div class="brand-sub">Wellness · Management Console</div>
+    <div class="login-tagline">"Five outlets. One ledger."</div>
+    <div class="role-toggle">
+      <button type="button" class="active" id="role-owner-btn">Owner</button>
+      <button type="button" id="role-manager-btn">Outlet Manager</button>
+    </div>
+    <form class="login-form" id="login-form">
+      <div class="field" id="manager-outlet-field" style="display:none;">
+        <label>Your Outlet</label>
+        <select id="login-outlet"></select>
+      </div>
+      <div class="field">
+        <label id="login-name-label">Owner Name</label>
+        <select id="login-staff"></select>
+        <input type="text" id="login-staff-new" placeholder="Or type a new name…" style="margin-top:8px;display:none;">
+      </div>
+      <div class="field">
+        <label>PIN</label>
+        <input type="password" id="login-pin" inputmode="numeric" maxlength="6" placeholder="• • • •">
+      </div>
+      <button type="submit" class="btn btn-primary">Sign In</button>
+      <div class="login-error" id="login-error"></div>
+    </form>
+    <div class="login-hint" id="login-hint">Default Owner PIN: <strong>999999</strong> — change it in Settings after logging in.</div>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-mark">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M50 5 L58 42 L95 50 L58 58 L50 95 L42 58 L5 50 L42 42 Z" fill="currentColor"/></svg>
+      </div>
+      <div class="topbar-title">Dhyavey Group<span class="sub" id="outlet-context-label">All Outlets</span></div>
+    </div>
+    <div class="topbar-right">
+      <div class="outlet-switcher" id="owner-outlet-switcher" style="display:none;">
+        <select id="owner-outlet-select"></select>
+      </div>
+      <div class="staff-pill"><span class="dot"></span><span id="staff-pill-name">—</span></div>
+      <a class="logout-link" id="logout-btn">Log out</a>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs-bar"></div>
+
+  <div class="shell">
+    <div class="view active" id="view-owner-home"></div>
+    <div class="view" id="view-billing"></div>
+    <div class="view" id="view-today"></div>
+    <div class="view" id="view-expenses"></div>
+    <div class="view" id="view-final"></div>
+    <div class="view" id="view-analytics"></div>
+    <div class="view" id="view-settings"></div>
+  </div>
+
+  <footer style="text-align:center;color:#a39c8e;font-size:.78rem;margin-top:10px;padding-bottom:30px;">
+    Dhyavey Wellness Group · Ujjain · Indore · Neemuch · Bharuch 🙏
+  </footer>
+</div>
+
+<div class="toast" id="toast"><span class="tick">✓</span><span id="toast-msg">Saved</span></div>
+
+<script>/* ============================================================
+   DHYAVEY WELLNESS GROUP — Data Layer  v2
+   ============================================================ */
+
+// Dhyavey Indore is HQ/Office — NOT a spa outlet. Removed.
+const OUTLETS = [
+  { id:"dhyavey-ujjain",   name:"Dhyavey Wellness Ujjain", city:"Ujjain",   menuGroup:"group-b" },
+  { id:"jiva-indore",      name:"Jiva Wellness Indore",     city:"Indore",   menuGroup:"group-a" },
+  { id:"jiva-neemuch",     name:"Jiva Neemuch",             city:"Neemuch",  menuGroup:"group-a" },
+  { id:"jiva-bharuch",     name:"Jiva Bharuch",             city:"Bharuch",  menuGroup:"group-b" },
+  { id:"samurai-bharuch",  name:"Samurai Bharuch",          city:"Bharuch",  menuGroup:"group-b" },
+];
+
+const MENUS = {
+  "group-b": [
+    { name:"Traditional Thai Massage",              category:"Full Body", durations:{60:3200, 90:4700} },
+    { name:"Deep Tissue Healing Therapy",           category:"Full Body", durations:{60:3800, 90:5300} },
+    { name:"Rejuvene Aromatherapy",                 category:"Full Body", durations:{60:3500, 90:5000} },
+    { name:"Balinese Massage Therapy",              category:"Full Body", durations:{60:4500, 90:6000} },
+    { name:"Ayurvedic Marma Abhayangam",            category:"Full Body", durations:{60:3500, 90:5000} },
+    { name:"Swedish Relaxation Therapy",            category:"Full Body", durations:{60:3600, 90:5000} },
+    { name:"Indian Head, Shoulder & Foot Massage",  category:"Quick Heal", durations:{45:3000} },
+    { name:"Thai Foot Reflexology",                 category:"Quick Heal", durations:{30:1500} },
+    { name:"Chakra Head Massage",                   category:"Quick Heal", durations:{30:1500} },
+    { name:"Whitening Mineral & Mud Body Wrap",     category:"Body Ritual", durations:{45:2600} },
+    { name:"Ayurvedic Oshadi Wrap",                 category:"Body Ritual", durations:{45:2600} },
+    { name:"African Cocoa Butter & Almond Scrub",   category:"Body Ritual", durations:{30:2400} },
+    { name:"Herb & Spice Detan Body Scrub",         category:"Body Ritual", durations:{30:2400} },
+    { name:"JIVA Bodyworks Therapy",                category:"Signature",  durations:{90:5000} },
+    { name:"JIVA Spa Facial",                       category:"Signature",  durations:{60:2500} },
+    { name:"Signature Cleanup",                     category:"Signature",  durations:{30:1800} },
+    { name:"Spa Ecstacy (Package)",                 category:"Package",    durations:{110:7100} },
+    { name:"Ayurvedic Retreat (Package)",           category:"Package",    durations:{105:6400} },
+  ],
+  "group-a": [
+    { name:"Traditional Thai Massage",  category:"Full Body", durations:{60:3200, 90:4700} },
+    { name:"Deep Tissue Healing Therapy", category:"Full Body", durations:{60:3800, 90:5300} },
+    { name:"Swedish Relaxation Therapy", category:"Full Body", durations:{60:3600, 90:5000} },
+    { name:"JIVA Spa Facial",           category:"Signature",  durations:{60:2500} },
+    { name:"Signature Cleanup",         category:"Signature",  durations:{30:1800} },
+  ]
+};
+
+// Outlets where Room Post is a valid payment mode (hotel-attached spas)
+const ROOM_POST_OUTLETS = ["dhyavey-ujjain","jiva-bharuch","samurai-bharuch"];
+
+// Expense categories
+const EXPENSE_CATEGORIES = [
+  "Staff Salary","Product Purchase","Laundry & Linen","Maintenance & Repair",
+  "Electricity & Utilities","Housekeeping Supplies","Marketing & Promotion",
+  "Rent","Staff Welfare & Food","Miscellaneous"
+];
+
+const GST_RATE = 0.05;
+const DB_KEY = "dhyavey_group_v2";
+
+function defaultDB(){
+  return {
+    ownerPin: "999999",
+    owners: ["Owner"],
+    managers: {
+      "dhyavey-ujjain":  { pin:"2222", names:["Manager"] },
+      "jiva-indore":     { pin:"3333", names:["Manager"] },
+      "jiva-neemuch":    { pin:"4444", names:["Manager"] },
+      "jiva-bharuch":    { pin:"5555", names:["Manager"] },
+      "samurai-bharuch": { pin:"6666", names:["Manager"] },
+    },
+    therapists: {
+      "dhyavey-ujjain":  ["Anjali","Meena","Rohit","Sana"],
+      "jiva-indore":     ["Anjali","Meena"],
+      "jiva-neemuch":    ["Pooja","Rohit"],
+      "jiva-bharuch":    ["Sana","Pooja"],
+      "samurai-bharuch": ["Rohit","Meena"],
+    },
+    menuOverrides: {},
+    monthlyTargets: {
+      "dhyavey-ujjain":500000,"jiva-indore":600000,
+      "jiva-neemuch":300000,"jiva-bharuch":400000,"samurai-bharuch":350000,
+    },
+    entries: [],   // therapy/revenue entries
+    expenses: []   // expense entries
+  };
+}
+/* expense shape:
+{ id, outletId, date, category, description, amount, paymentMode, addedBy, createdAt }
+
+entry shape:
+{ id, outletId, date, seq, therapyNo, guest, contact, room, therapist, therapy, duration,
+  price, discountType, discountValue, discountAmount, finalAmount, beforeGst, gst,
+  cash, online, card, roompost, intime, outtime, preparedBy, complimentary, createdAt }
+*/
+
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(DB_KEY);
+    if(raw){
+      const p = JSON.parse(raw);
+      const f = defaultDB();
+      return Object.assign(f, p, {
+        managers:      Object.assign(f.managers,      p.managers||{}),
+        therapists:    Object.assign(f.therapists,    p.therapists||{}),
+        monthlyTargets:Object.assign(f.monthlyTargets,p.monthlyTargets||{}),
+        menuOverrides: p.menuOverrides||{},
+        entries:       p.entries||[],
+        expenses:      p.expenses||[]
+      });
+    }
+  }catch(e){}
+  return defaultDB();
+}
+function saveDB(db){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+function getOutlet(id){ return OUTLETS.find(o=>o.id===id); }
+function getMenuForOutlet(db, outletId){
+  if(db.menuOverrides[outletId]) return db.menuOverrides[outletId];
+  const outlet = getOutlet(outletId);
+  return MENUS[outlet.menuGroup];
+}
+
+/* ---- UTIL ---- */
+function rupee(n){
+  n = Math.round(Number(n)||0);
+  return "₹" + n.toLocaleString('en-IN');
+}
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function formatDateLabel(iso){
+  const d = new Date(iso+"T00:00:00");
+  const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return `${String(d.getDate()).padStart(2,'0')}-${months[d.getMonth()]}-${d.getFullYear()}`;
+}
+function formatTime12(t){
+  if(!t) return "--:--";
+  let[h,m]=t.split(':').map(Number);
+  const ap=h>=12?'pm':'am'; h=h%12; if(h===0)h=12;
+  return `${h}:${String(m).padStart(2,'0')}${ap}`;
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
+function copyText(str){
+  navigator.clipboard?.writeText(str).then(()=>showToast("Copied — paste into WhatsApp")).catch(()=>{
+    const ta=document.createElement('textarea'); ta.value=str; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    showToast("Copied — paste into WhatsApp");
+  });
+}
+function calcEntry(price,discountType,discVal){
+  price=Number(price)||0; discVal=Number(discVal)||0;
+  let discountAmount=discountType==='pct'?price*(discVal/100):discVal;
+  if(discountAmount>price)discountAmount=price;
+  const beforeGst=Math.max(price-discountAmount,0);
+  const gst=beforeGst*GST_RATE;
+  return{price,discountAmount,beforeGst,gst,totalAfterDiscount:beforeGst+gst};
+}
+</script>
+<script>/* ============================================================
+   DHYAVEY WELLNESS GROUP — App Logic  v2
+   ============================================================ */
+let DB = loadDB();
+let session = null; // { role:'owner'|'manager', name, outletId }
+let ownerViewingOutlet = null; // null = group overview; outletId = drilled-in
+let currentTab = 'home';
+
+/* ─── LOGIN ─── */
+let loginRole = 'owner';
+function populateOutletSelect(sel){
+  sel.innerHTML = OUTLETS.map(o=>`<option value="${o.id}">${o.name}</option>`).join('');
+}
+function refreshLoginForm(){
+  document.getElementById('role-owner-btn').classList.toggle('active',loginRole==='owner');
+  document.getElementById('role-manager-btn').classList.toggle('active',loginRole==='manager');
+  document.getElementById('manager-outlet-field').style.display=loginRole==='manager'?'block':'none';
+  document.getElementById('login-name-label').textContent=loginRole==='owner'?'Owner Name':'Your Name';
+  const sel=document.getElementById('login-staff');
+  const ni=document.getElementById('login-staff-new');
+  if(loginRole==='owner'){
+    sel.innerHTML=DB.owners.map(o=>`<option value="${o}">${o}</option>`).join('');
+    ni.style.display='block';
+  }else{
+    const outletId=document.getElementById('login-outlet').value||OUTLETS[0].id;
+    const names=(DB.managers[outletId]||{names:[]}).names;
+    sel.innerHTML=names.map(n=>`<option value="${n}">${n}</option>`).join('');
+    ni.style.display='block';
+  }
+}
+document.getElementById('role-owner-btn').addEventListener('click',()=>{loginRole='owner';refreshLoginForm();});
+document.getElementById('role-manager-btn').addEventListener('click',()=>{loginRole='manager';refreshLoginForm();});
+document.getElementById('login-outlet').addEventListener('change',refreshLoginForm);
+
+document.getElementById('login-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const err=document.getElementById('login-error');
+  const pin=document.getElementById('login-pin').value;
+  const typed=document.getElementById('login-staff-new').value.trim();
+  const sel=document.getElementById('login-staff').value;
+  const name=typed||sel;
+  if(!name){err.textContent="Please select or type your name.";return;}
+  if(loginRole==='owner'){
+    if(pin!==DB.ownerPin){err.textContent="Incorrect owner PIN.";return;}
+    if(typed&&!DB.owners.includes(typed)){DB.owners.push(typed);saveDB(DB);}
+    session={role:'owner',name};ownerViewingOutlet=null;
+  }else{
+    const outletId=document.getElementById('login-outlet').value;
+    if(!outletId){err.textContent="Please select your outlet.";return;}
+    const mgr=DB.managers[outletId];
+    if(pin!==mgr.pin){err.textContent="Incorrect PIN for this outlet.";return;}
+    if(typed&&!mgr.names.includes(typed)){mgr.names.push(typed);saveDB(DB);}
+    session={role:'manager',name,outletId};
+  }
+  err.textContent='';
+  enterApp();
+});
+populateOutletSelect(document.getElementById('login-outlet'));
+refreshLoginForm();
+
+/* ─── APP SHELL ─── */
+function activeOutletId(){
+  if(session.role==='manager') return session.outletId;
+  return ownerViewingOutlet;
+}
+
+function tabsForRole(){
+  if(session.role==='manager'){
+    return [
+      {id:'billing',  label:'New Entry'},
+      {id:'today',    label:"Today's Log"},
+      {id:'expenses', label:'Expenses'},
+      {id:'final',    label:'Final Report'},
+      {id:'analytics',label:'Analytics'},
+    ];
+  }
+  if(ownerViewingOutlet){
+    return [
+      {id:'home',     label:'◂ All Outlets'},
+      {id:'billing',  label:'New Entry'},
+      {id:'today',    label:"Today's Log"},
+      {id:'expenses', label:'Expenses'},
+      {id:'final',    label:'Final Report'},
+      {id:'analytics',label:'Analytics'},
+      {id:'settings', label:'Settings'},
+    ];
+  }
+  return [
+    {id:'home',     label:'Group Overview'},
+    {id:'analytics',label:'Group Analytics'},
+    {id:'settings', label:'Settings'},
+  ];
+}
+
+function renderTabsBar(){
+  const bar=document.getElementById('tabs-bar');
+  bar.innerHTML=tabsForRole().map(t=>`<div class="tab ${t.id===currentTab?'active':''}" data-tab="${t.id}">${t.label}</div>`).join('');
+  bar.querySelectorAll('.tab').forEach(el=>{
+    el.addEventListener('click',()=>{
+      if(el.dataset.tab==='home'&&session.role==='owner'&&ownerViewingOutlet){
+        ownerViewingOutlet=null;currentTab='home';renderAll();return;
+      }
+      currentTab=el.dataset.tab;renderAll();
+    });
+  });
+}
+
+function updateTopbarContext(){
+  document.getElementById('staff-pill-name').textContent=`${session.name} (${session.role==='owner'?'Owner':'Manager'})`;
+  const ctxLabel=document.getElementById('outlet-context-label');
+  const switcher=document.getElementById('owner-outlet-switcher');
+  if(session.role==='manager'){
+    ctxLabel.textContent=getOutlet(session.outletId).name;
+    switcher.style.display='none';
+  }else{
+    switcher.style.display=ownerViewingOutlet?'flex':'none';
+    ctxLabel.textContent=ownerViewingOutlet?getOutlet(ownerViewingOutlet).name:'All Outlets';
+    if(ownerViewingOutlet){
+      const sel=document.getElementById('owner-outlet-select');
+      sel.innerHTML=OUTLETS.map(o=>`<option value="${o.id}"${o.id===ownerViewingOutlet?' selected':''}>${o.name}</option>`).join('');
+    }
+  }
+}
+
+document.getElementById('owner-outlet-select').addEventListener('change',e=>{
+  ownerViewingOutlet=e.target.value;
+  if(!['billing','today','expenses','final','analytics','settings'].includes(currentTab))currentTab='billing';
+  renderAll();
+});
+
+function enterApp(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').classList.add('active');
+  currentTab=session.role==='manager'?'billing':'home';
+  renderAll();
+}
+document.getElementById('logout-btn').addEventListener('click',()=>{
+  session=null;ownerViewingOutlet=null;
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('login-pin').value='';
+  document.getElementById('login-staff-new').value='';
+  refreshLoginForm();
+});
+
+function renderAll(){
+  renderTabsBar();updateTopbarContext();
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const map={home:'view-owner-home',billing:'view-billing',today:'view-today',expenses:'view-expenses',final:'view-final',analytics:'view-analytics',settings:'view-settings'};
+  const viewEl=document.getElementById(map[currentTab]);
+  if(!viewEl)return;
+  viewEl.classList.add('active');
+  if(currentTab==='home')     renderOwnerHome();
+  if(currentTab==='billing')  renderBilling();
+  if(currentTab==='today')    renderToday();
+  if(currentTab==='expenses') renderExpenses();
+  if(currentTab==='final')    renderFinal();
+  if(currentTab==='analytics')renderAnalytics();
+  if(currentTab==='settings') renderSettings();
+}
+
+/* ─── OWNER HOME: Group Overview + Per-Outlet Cards ─── */
+function outletEntriesForMonth(outletId,ym){
+  return DB.entries.filter(e=>e.outletId===outletId&&e.date.slice(0,7)===ym);
+}
+function outletExpensesForMonth(outletId,ym){
+  return DB.expenses.filter(e=>e.outletId===outletId&&e.date.slice(0,7)===ym);
+}
+
+function renderOwnerHome(){
+  const el=document.getElementById('view-owner-home');
+  const ym=todayISO().slice(0,7);
+  const today=todayISO();
+  const groupMonthRevenue=OUTLETS.reduce((s,o)=>s+outletEntriesForMonth(o.id,ym).reduce((s2,e)=>s2+e.finalAmount,0),0);
+  const groupMonthExpenses=OUTLETS.reduce((s,o)=>s+outletExpensesForMonth(o.id,ym).reduce((s2,e)=>s2+e.amount,0),0);
+  const groupToday=DB.entries.filter(e=>e.date===today).reduce((s,e)=>s+e.finalAmount,0);
+  const groupTarget=Object.values(DB.monthlyTargets).reduce((a,b)=>a+b,0);
+  const groupPct=Math.min(100,(groupMonthRevenue/groupTarget)*100);
+
+  const cards=OUTLETS.map(o=>{
+    const me=outletEntriesForMonth(o.id,ym);
+    const monthTotal=me.reduce((s,e)=>s+e.finalAmount,0);
+    const monthExp=outletExpensesForMonth(o.id,ym).reduce((s,e)=>s+e.amount,0);
+    const todayTotal=DB.entries.filter(e=>e.outletId===o.id&&e.date===today).reduce((s,e)=>s+e.finalAmount,0);
+    const target=DB.monthlyTargets[o.id]||500000;
+    const pct=Math.min(100,(monthTotal/target)*100);
+    const profit=monthTotal-monthExp;
+    return `
+    <div class="outlet-card" data-outlet="${o.id}">
+      <div class="loc">${o.city}</div>
+      <div class="name">${o.name}</div>
+      <div class="num">${rupee(monthTotal)}</div>
+      <div class="sub">Month revenue · Today: ${rupee(todayTotal)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
+      <div class="sub" style="margin-top:6px;">${pct.toFixed(0)}% of ${rupee(target)} target</div>
+      <div class="outlet-mini-stats">
+        <span>Exp: ${rupee(monthExp)}</span>
+        <span style="color:${profit>=0?'var(--sage)':'var(--rose)'}">Net: ${rupee(profit)}</span>
+      </div>
+      <div class="outlet-cta">Click to enter →</div>
+    </div>`;
+  }).join('');
+
+  el.innerHTML=`
+    <div class="page-head"><div><h1>Group Overview</h1><p>Five spa outlets · click any card to view or manage it</p></div></div>
+    <div class="stat-cards" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px;">
+      <div class="stat-card gold"><div class="lab">Group Revenue (Month)</div><div class="val">${rupee(groupMonthRevenue)}</div></div>
+      <div class="stat-card"><div class="lab">Group Revenue (Today)</div><div class="val">${rupee(groupToday)}</div></div>
+      <div class="stat-card"><div class="lab">Group Expenses (Month)</div><div class="val">${rupee(groupMonthExpenses)}</div></div>
+      <div class="stat-card"><div class="lab">Net Profit (Month)</div><div class="val" style="color:${groupMonthRevenue-groupMonthExpenses>=0?'var(--sage)':'var(--rose)'}">${rupee(groupMonthRevenue-groupMonthExpenses)}</div></div>
+    </div>
+    <div class="group-progress-wrap">
+      <div class="group-prog-label"><span>Group Target Progress</span><span>${groupPct.toFixed(0)}% of ${rupee(groupTarget)}</span></div>
+      <div class="bar-track" style="height:8px;border-radius:4px;"><div class="bar-fill" style="width:${groupPct.toFixed(1)}%;background:var(--gold);"></div></div>
+    </div>
+    <div class="outlet-grid">${cards}</div>
+
+    <div class="owner-outlet-drill" id="owner-outlet-section" style="display:none;"></div>
+  `;
+
+  el.querySelectorAll('.outlet-card').forEach(card=>{
+    card.addEventListener('click',()=>{
+      ownerViewingOutlet=card.dataset.outlet;
+      currentTab='billing';
+      renderAll();
+    });
+  });
+}
+
+/* ─── BILLING ─── */
+let billingState={discountType:'pct'};
+function nextTherapyNo(outletId,dateISO){
+  return String(DB.entries.filter(e=>e.outletId===outletId&&e.date===dateISO).length+1).padStart(2,'0');
+}
+function buildReportText(entry){
+  const outlet=getOutlet(entry.outletId);
+  return `📋 SPA DAILY REPORT
+🏢 ${outlet.name}
+📅 Date: ${formatDateLabel(entry.date)}
+━━━━━━━━━━━━━━━━━━
+🔢 Therapy No.: ${entry.therapyNo}
+👤 Guest Name: ${entry.guest||'—'}
+🏨 Room No.: ${entry.room||'—'}
+📞 Contact No.: ${entry.contact||'—'}
+
+💆 Therapy: ${entry.therapy||'—'}
+⏱️ Duration: ${entry.duration||'—'} Minutes
+🕓 In: ${formatTime12(entry.intime)}  🕔 Out: ${formatTime12(entry.outtime)}
+👩‍⚕️ Therapist: ${entry.therapist||'—'}
+🏷️ Discount: ${entry.discountAmount>0?rupee(entry.discountAmount)+(entry.discountType==='pct'?' ('+entry.discountValue+'%)':''):'—'}
+${entry.complimentary?'🎁 COMPLIMENTARY SESSION':''}
+💳 Payment:
+• Cash: ${rupee(entry.cash)}
+• Online: ${rupee(entry.online)}
+• Card: ${rupee(entry.card)}
+• Room Post: ${rupee(entry.roompost)}
+
+💰 Revenue:
+• Before GST: ${rupee(entry.beforeGst)}
+• GST (5%): ${rupee(entry.gst)}
+• Total: ${rupee(entry.finalAmount)}
+
+Prepared By: ${entry.preparedBy}
+🙏 Thanks.`;
+}
+
+function renderBilling(){
+  const outletId=activeOutletId();
+  const el=document.getElementById('view-billing');
+  if(!outletId){el.innerHTML=`<div class="empty-state"><p>Select an outlet from Group Overview first.</p></div>`;return;}
+  const outlet=getOutlet(outletId);
+  const menu=getMenuForOutlet(DB,outletId);
+  const therapists=DB.therapists[outletId]||[];
+  const date=todayISO();
+  const therapyNo=nextTherapyNo(outletId,date);
+
+  // Group menu by category
+  const categories=[...new Set(menu.map(m=>m.category||'General'))];
+  const therapyOptions=categories.map(cat=>`
+    <optgroup label="${cat}">
+      ${menu.filter(m=>(m.category||'General')===cat).map((m,_)=>{
+        const globalIdx=menu.indexOf(m);
+        return `<option value="${globalIdx}">${m.name}</option>`;
+      }).join('')}
+    </optgroup>`).join('');
+
+  el.innerHTML=`
+    <div class="page-head"><div><h1>New Therapy Entry</h1><p>${outlet.name} · Therapy #${therapyNo} · ${formatDateLabel(date)}</p></div></div>
+    <div class="billing-grid">
+      <div>
+        <div class="panel panel-pad">
+          <div class="panel-head"><span class="num">1</span> Guest &amp; Session</div>
+          <div class="form-grid">
+            <div class="field-sm"><label>Therapy No.</label><input id="f-therapyno" type="text" value="${therapyNo}" disabled></div>
+            <div class="field-sm"><label>Date</label><input id="f-date" type="date" value="${date}"></div>
+            <div class="field-sm"><label>Guest Name</label><input id="f-guest" type="text" placeholder="Mr. / Mrs. …"></div>
+            <div class="field-sm"><label>Contact</label><input id="f-contact" type="text" placeholder="Mobile number"></div>
+            <div class="field-sm"><label>Room No.</label><input id="f-room" type="text" placeholder="If hotel guest"></div>
+            <div class="field-sm"><label>Therapist</label>
+              <select id="f-therapist"><option value="">Select therapist…</option>${therapists.map(t=>`<option value="${t}">${t}</option>`).join('')}</select>
+            </div>
+            <div class="field-sm full"><label>Therapy</label>
+              <select id="f-therapy"><option value="">Select therapy…</option>${therapyOptions}</select>
+              <div class="therapy-price-hint" id="therapy-hint"></div>
+            </div>
+            <div class="field-sm"><label>Duration</label><select id="f-duration"><option value="">—</option></select></div>
+            <div class="field-sm"><label>Price (₹ before GST)</label><input id="f-price" type="number" placeholder="0"></div>
+            <div class="field-sm"><label>In Time</label><input id="f-intime" type="time" value="${new Date().toTimeString().slice(0,5)}"></div>
+            <div class="field-sm"><label>Out Time</label><input id="f-outtime" type="time"></div>
+          </div>
+
+          <div class="divider-label">Discount</div>
+          <div class="discount-row">
+            <div class="discount-type"><button type="button" class="active" id="dtype-pct">% Percent</button><button type="button" id="dtype-flat">₹ Flat</button></div>
+            <div class="field-sm" style="flex:0 0 130px;"><label>Value</label><input id="f-discount" type="number" placeholder="0" value="0"></div>
+          </div>
+
+          <div class="divider-label">Payment Mode</div>
+          <div id="pay-mode-section">
+            <div class="pay-grid" id="pay-fields-grid">
+              <div class="pay-field"><label>💵 Cash</label><input id="f-cash" type="number" placeholder="0" min="0"></div>
+              <div class="pay-field"><label>📲 Online / UPI</label><input id="f-online" type="number" placeholder="0" min="0"></div>
+              <div class="pay-field"><label>💳 Card</label><input id="f-card" type="number" placeholder="0" min="0"></div>
+              ${ROOM_POST_OUTLETS.includes(outletId)?`<div class="pay-field"><label>🏨 Room Post</label><input id="f-roompost" type="number" placeholder="0" min="0"></div>`:''}
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:12px 14px;background:rgba(201,164,104,0.1);border:1.5px solid rgba(201,164,104,0.35);border-radius:10px;">
+              <input type="checkbox" id="f-complimentary" style="width:17px;height:17px;accent-color:var(--gold);cursor:pointer;flex-shrink:0;">
+              <span style="font-size:.88rem;font-weight:700;color:var(--teal-900);">🎁 Complimentary Session</span>
+              <span style="font-size:.78rem;color:var(--ink-soft);font-weight:400;">— guest pays nothing, recorded for tracking only</span>
+            </label>
+          </div>
+
+          <div class="summary-strip">
+            <div class="item"><div class="lab">Before GST</div><div class="val" id="sum-beforegst">₹0</div></div>
+            <div class="item"><div class="lab">GST (5%)</div><div class="val" id="sum-gst">₹0</div></div>
+            <div class="item total"><div class="lab">Total Payable</div><div class="val" id="sum-total">₹0</div></div>
+          </div>
+          <div class="submit-row">
+            <button class="btn btn-ghost" id="reset-form-btn" type="button">Clear</button>
+            <button class="btn btn-primary" id="save-entry-btn" type="button">Save &amp; Copy Report</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="wa-wrap">
+        <div class="wa-header"><div class="wa-avatar">D</div>
+          <div><div class="name">${outlet.name}</div><div class="status">preview · not yet sent</div></div>
+        </div>
+        <div class="wa-bubble-wrap"><div class="wa-bubble" id="wa-preview">Fill the form to preview…</div>
+          <div class="wa-time" id="wa-time-stamp">--:--</div></div>
+        <div style="padding:14px 16px 0;"><button class="btn btn-gold" id="copy-preview-btn" style="width:100%;">📋 Copy Report</button></div>
+      </div>
+    </div>
+  `;
+
+  billingState.discountType='pct';
+  document.getElementById('dtype-pct').addEventListener('click',()=>{billingState.discountType='pct';toggleDtype();updateCalc();});
+  document.getElementById('dtype-flat').addEventListener('click',()=>{billingState.discountType='flat';toggleDtype();updateCalc();});
+  function toggleDtype(){
+    document.getElementById('dtype-pct').classList.toggle('active',billingState.discountType==='pct');
+    document.getElementById('dtype-flat').classList.toggle('active',billingState.discountType==='flat');
+  }
+
+  document.getElementById('f-therapy').addEventListener('change',e=>{
+    const idx=e.target.value;
+    const durSel=document.getElementById('f-duration');
+    durSel.innerHTML='';document.getElementById('therapy-hint').textContent='';
+    if(idx===''){updateCalc();return;}
+    const m=menu[idx];
+    const durs=Object.keys(m.durations).map(Number).sort((a,b)=>a-b);
+    durSel.innerHTML=durs.map(d=>`<option value="${d}">${d} Minutes</option>`).join('');
+    applyPrice();
+  });
+  document.getElementById('f-duration').addEventListener('change',applyPrice);
+  function applyPrice(){
+    const idx=document.getElementById('f-therapy').value;
+    const dur=document.getElementById('f-duration').value;
+    if(idx===''||dur==='') return;
+    const price=menu[idx].durations[dur];
+    document.getElementById('f-price').value=price;
+    document.getElementById('therapy-hint').textContent=`Standard: ${rupee(price)} (before GST) · ${dur} min`;
+    updateCalc();
+  }
+  const payFields=['f-cash','f-online','f-card'];
+  if(ROOM_POST_OUTLETS.includes(outletId)) payFields.push('f-roompost');
+  ['f-price','f-discount',...payFields].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.addEventListener('input',updateCalc);
+  });
+
+  // Complimentary toggle — disables payment fields & zeroes calc
+  document.getElementById('f-complimentary').addEventListener('change',function(){
+    const isComp=this.checked;
+    payFields.forEach(id=>{
+      const el=document.getElementById(id);
+      if(el){el.disabled=isComp;if(isComp)el.value='';}
+    });
+    document.getElementById('f-discount').disabled=isComp;
+    if(isComp){document.getElementById('f-discount').value=0;}
+    const paySection=document.getElementById('pay-mode-section');
+    if(paySection) paySection.style.opacity=isComp?'0.4':'1';
+    updateCalc();
+  });
+
+  function getCalc(){
+    const isComp=document.getElementById('f-complimentary').checked;
+    if(isComp) return{price:0,discountAmount:0,beforeGst:0,gst:0,totalAfterDiscount:0};
+    return calcEntry(document.getElementById('f-price').value,billingState.discountType,document.getElementById('f-discount').value);
+  }
+  function updateCalc(){
+    const c=getCalc();
+    document.getElementById('sum-beforegst').textContent=rupee(c.beforeGst);
+    document.getElementById('sum-gst').textContent=rupee(c.gst);
+    document.getElementById('sum-total').textContent=rupee(c.totalAfterDiscount);
+    updatePreview(c);
+  }
+  function updatePreview(c){
+    const idx=document.getElementById('f-therapy').value;
+    const isComp=document.getElementById('f-complimentary').checked;
+    const rpEl=document.getElementById('f-roompost');
+    const fake={outletId,date:document.getElementById('f-date').value||date,therapyNo:therapyNo,
+      guest:document.getElementById('f-guest').value,room:document.getElementById('f-room').value,
+      contact:document.getElementById('f-contact').value,
+      therapy:idx!==''?menu[idx].name:'',duration:document.getElementById('f-duration').value,
+      intime:document.getElementById('f-intime').value,outtime:document.getElementById('f-outtime').value,
+      therapist:document.getElementById('f-therapist').value,
+      discountAmount:c.discountAmount,discountType:billingState.discountType,
+      discountValue:document.getElementById('f-discount').value||0,
+      cash:isComp?0:(parseFloat(document.getElementById('f-cash').value)||0),
+      online:isComp?0:(parseFloat(document.getElementById('f-online').value)||0),
+      card:isComp?0:(parseFloat(document.getElementById('f-card').value)||0),
+      roompost:isComp?0:(rpEl?parseFloat(rpEl.value)||0:0),
+      beforeGst:c.beforeGst,gst:c.gst,finalAmount:c.totalAfterDiscount,
+      preparedBy:session.name,complimentary:isComp
+    };
+    document.getElementById('wa-preview').textContent=buildReportText(fake);
+    const now=new Date();
+    document.getElementById('wa-time-stamp').textContent=`${String(now.getHours()%12||12)}:${String(now.getMinutes()).padStart(2,'0')} ${now.getHours()>=12?'PM':'AM'}`;
+  }
+  document.getElementById('copy-preview-btn').addEventListener('click',()=>copyText(document.getElementById('wa-preview').textContent));
+  document.getElementById('reset-form-btn').addEventListener('click',()=>renderBilling());
+  document.getElementById('save-entry-btn').addEventListener('click',()=>{
+    const idx=document.getElementById('f-therapy').value;
+    const guest=document.getElementById('f-guest').value.trim();
+    const therapist=document.getElementById('f-therapist').value;
+    const useDate=document.getElementById('f-date').value||date;
+    if(idx===''){showToast('Please select a therapy');return;}
+    if(!guest){showToast('Please enter the guest name');return;}
+    if(!therapist){showToast('Please select a therapist');return;}
+    const isComp=document.getElementById('f-complimentary').checked;
+    const rpEl=document.getElementById('f-roompost');
+    const c=getCalc();
+    const entry={
+      id:'e_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),
+      outletId,date:useDate,therapyNo:nextTherapyNo(outletId,useDate),
+      guest,room:document.getElementById('f-room').value.trim(),contact:document.getElementById('f-contact').value.trim(),
+      therapist,therapy:menu[idx].name,duration:document.getElementById('f-duration').value,
+      price:c.price,discountType:billingState.discountType,discountValue:parseFloat(document.getElementById('f-discount').value)||0,
+      discountAmount:c.discountAmount,finalAmount:c.totalAfterDiscount,beforeGst:c.beforeGst,gst:c.gst,
+      cash:isComp?0:(parseFloat(document.getElementById('f-cash').value)||0),
+      online:isComp?0:(parseFloat(document.getElementById('f-online').value)||0),
+      card:isComp?0:(parseFloat(document.getElementById('f-card').value)||0),
+      roompost:isComp?0:(rpEl?parseFloat(rpEl.value)||0:0),
+      intime:document.getElementById('f-intime').value,outtime:document.getElementById('f-outtime').value,
+      preparedBy:session.name,complimentary:isComp,createdAt:Date.now()
+    };
+    DB.entries.push(entry);saveDB(DB);
+    showToast('Entry saved ✓');
+    copyText(buildReportText(entry));
+    renderBilling();
+  });
+}
+
+/* ─── TODAY'S LOG ─── */
+function renderToday(){
+  const outletId=activeOutletId();
+  const el=document.getElementById('view-today');
+  if(!outletId){el.innerHTML=`<div class="empty-state"><p>Select an outlet first.</p></div>`;return;}
+  const outlet=getOutlet(outletId);
+
+  el.innerHTML=`
+    <div class="page-head"><div><h1>Today's Log</h1><p>${outlet.name}</p></div></div>
+    <div class="day-controls"><div class="field-sm"><label>Viewing date</label><input id="today-date-picker" type="date" value="${todayISO()}"></div></div>
+    <div id="today-summary-strip" class="stat-cards" style="margin-bottom:20px;"></div>
+    <div id="today-pay-breakdown"></div>
+    <div class="entries-list" id="entries-list"></div>
+  `;
+  document.getElementById('today-date-picker').addEventListener('change',refresh);
+  function refresh(){
+    const dateVal=document.getElementById('today-date-picker').value;
+    const paid=DB.entries.filter(e=>e.outletId===outletId&&e.date===dateVal&&!e.complimentary);
+    const comp=DB.entries.filter(e=>e.outletId===outletId&&e.date===dateVal&&e.complimentary);
+    const all=DB.entries.filter(e=>e.outletId===outletId&&e.date===dateVal);
+    const totalRev=paid.reduce((s,e)=>s+e.finalAmount,0);
+    const totalCash=paid.reduce((s,e)=>s+(e.cash||0),0);
+    const totalOnline=paid.reduce((s,e)=>s+(e.online||0),0);
+    const totalCard=paid.reduce((s,e)=>s+(e.card||0),0);
+    const totalRoompost=paid.reduce((s,e)=>s+(e.roompost||0),0);
+    const expToday=DB.expenses.filter(e=>e.outletId===outletId&&e.date===dateVal).reduce((s,e)=>s+e.amount,0);
+    const showRoomPost=ROOM_POST_OUTLETS.includes(outletId);
+    document.getElementById('today-summary-strip').innerHTML=`
+      <div class="stat-card gold"><div class="lab">Revenue</div><div class="val">${rupee(totalRev)}</div></div>
+      <div class="stat-card"><div class="lab">Paid Sessions</div><div class="val">${paid.length}</div></div>
+      <div class="stat-card"><div class="lab">Complimentary</div><div class="val">${comp.length}</div></div>
+      <div class="stat-card"><div class="lab">Expenses Today</div><div class="val">${rupee(expToday)}</div></div>
+    `;
+    // Payment mode breakdown panel
+    document.getElementById('today-pay-breakdown').innerHTML=`
+      <div class="panel panel-pad" style="margin-bottom:20px;">
+        <div class="panel-head" style="margin-bottom:14px;"><span class="num">💳</span> Payment Mode Breakdown — ${formatDateLabel(dateVal)}</div>
+        <div class="stat-cards" style="grid-template-columns:repeat(${showRoomPost?4:3},1fr);margin-bottom:0;">
+          <div class="stat-card"><div class="lab">💵 Cash</div><div class="val">${rupee(totalCash)}</div></div>
+          <div class="stat-card"><div class="lab">📲 Online / UPI</div><div class="val">${rupee(totalOnline)}</div></div>
+          <div class="stat-card"><div class="lab">💳 Card</div><div class="val">${rupee(totalCard)}</div></div>
+          ${showRoomPost?`<div class="stat-card"><div class="lab">🏨 Room Post</div><div class="val">${rupee(totalRoompost)}</div></div>`:''}
+        </div>
+      </div>
+    `;
+    const list=document.getElementById('entries-list');
+    if(!all.length){list.innerHTML=`<div class="empty-state"><p>No entries for this date.</p></div>`;return;}
+    list.innerHTML=all.sort((a,b)=>a.createdAt-b.createdAt).map((e,i)=>`
+      <div class="entry-row ${e.complimentary?'entry-comp':''}">
+        <div class="seq">${String(i+1).padStart(2,'0')}</div>
+        <div>
+          <div class="who">${e.guest} <span style="color:var(--ink-soft); font-weight:500;">— ${e.therapy}</span>${e.complimentary?` <span class="comp-badge">COMP</span>`:''}</div>
+          <div class="meta">${e.therapist} · ${e.duration} min · ${formatTime12(e.intime)}–${formatTime12(e.outtime)}${e.room?' · Room '+e.room:''} · by ${e.preparedBy}</div>
+        </div>
+        <div class="amt">${e.complimentary?'<span style="color:var(--sage)">Comp</span>':rupee(e.finalAmount)}</div>
+        <button class="del" data-copy-id="${e.id}">Copy</button>
+        <button class="del" style="color:var(--rose);" data-del-id="${e.id}">Delete</button>
+      </div>`).join('');
+    list.querySelectorAll('[data-copy-id]').forEach(btn=>btn.addEventListener('click',()=>{
+      const e=DB.entries.find(x=>x.id===btn.dataset.copyId);copyText(buildReportText(e));
+    }));
+    list.querySelectorAll('[data-del-id]').forEach(btn=>btn.addEventListener('click',()=>{
+      if(!confirm('Delete this entry?'))return;
+      DB.entries=DB.entries.filter(x=>x.id!==btn.dataset.delId);saveDB(DB);refresh();
+    }));
+  }
+  refresh();
+}
+
+/* ─── EXPENSES ─── */
+function renderExpenses(){
+  const outletId=activeOutletId();
+  const el=document.getElementById('view-expenses');
+  if(!outletId){el.innerHTML=`<div class="empty-state"><p>Select an outlet first.</p></div>`;return;}
+  const outlet=getOutlet(outletId);
+
+  el.innerHTML=`
+    <div class="page-head"><div><h1>Expenses</h1><p>${outlet.name} — log and track operational costs</p></div></div>
+    <div class="billing-grid">
+      <div>
+        <div class="panel panel-pad">
+          <div class="panel-head"><span class="num">+</span> Add New Expense</div>
+          <div class="form-grid">
+            <div class="field-sm"><label>Date</label><input id="exp-date" type="date" value="${todayISO()}"></div>
+            <div class="field-sm"><label>Category</label>
+              <select id="exp-category">
+                ${EXPENSE_CATEGORIES.map(c=>`<option value="${c}">${c}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field-sm full"><label>Description</label><input id="exp-desc" type="text" placeholder="e.g. Purchased massage oils, paid electricty bill…"></div>
+            <div class="field-sm"><label>Amount (₹)</label><input id="exp-amount" type="number" placeholder="0"></div>
+            <div class="field-sm"><label>Payment Mode</label>
+              <select id="exp-mode">
+                <option value="Cash">Cash</option>
+                <option value="Online/UPI">Online/UPI</option>
+                <option value="Card">Card</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+            </div>
+          </div>
+          <div class="submit-row" style="margin-top:14px;">
+            <button class="btn btn-primary" id="save-exp-btn" type="button">Add Expense</button>
+          </div>
+        </div>
+
+        <div class="panel panel-pad">
+          <div class="panel-head"><span class="num">📊</span> Monthly Summary</div>
+          <div class="field-sm" style="margin-bottom:16px;"><label>Filter Month</label><input id="exp-month-filter" type="month" value="${todayISO().slice(0,7)}"></div>
+          <div id="exp-summary-strip" class="stat-cards" style="grid-template-columns:repeat(2,1fr);margin-bottom:16px;"></div>
+          <div id="exp-by-category"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel panel-pad">
+          <div class="panel-head"><span class="num">≡</span> Expense Log</div>
+          <div class="field-sm" style="margin-bottom:14px;"><label>Filter Date</label><input id="exp-date-filter" type="date" value="${todayISO()}"></div>
+          <div id="expense-list"></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('save-exp-btn').addEventListener('click',()=>{
+    const amount=parseFloat(document.getElementById('exp-amount').value)||0;
+    const desc=document.getElementById('exp-desc').value.trim();
+    if(!amount){showToast('Please enter an amount');return;}
+    if(!desc){showToast('Please add a description');return;}
+    const exp={
+      id:'x_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
+      outletId,date:document.getElementById('exp-date').value||todayISO(),
+      category:document.getElementById('exp-category').value,
+      description:desc,amount,
+      paymentMode:document.getElementById('exp-mode').value,
+      addedBy:session.name,createdAt:Date.now()
+    };
+    DB.expenses.push(exp);saveDB(DB);
+    showToast('Expense saved ✓');
+    document.getElementById('exp-amount').value='';
+    document.getElementById('exp-desc').value='';
+    refreshExpList();refreshExpSummary();
+  });
+
+  function refreshExpList(){
+    const dateVal=document.getElementById('exp-date-filter').value;
+    const list=document.getElementById('expense-list');
+    const items=DB.expenses.filter(e=>e.outletId===outletId&&e.date===dateVal).sort((a,b)=>b.createdAt-a.createdAt);
+    if(!items.length){list.innerHTML=`<div style="color:var(--ink-soft);font-size:0.88rem;padding:10px 0;">No expenses for this date.</div>`;return;}
+    list.innerHTML=items.map(e=>`
+      <div class="entry-row" style="grid-template-columns:1fr auto auto;align-items:center;">
+        <div>
+          <div class="who">${e.category} <span style="color:var(--ink-soft);font-weight:500;">— ${e.description}</span></div>
+          <div class="meta">${e.paymentMode} · by ${e.addedBy}</div>
+        </div>
+        <div class="amt">${rupee(e.amount)}</div>
+        <button class="del" style="color:var(--rose);" data-del-exp="${e.id}">Delete</button>
+      </div>`).join('');
+    list.querySelectorAll('[data-del-exp]').forEach(btn=>btn.addEventListener('click',()=>{
+      if(!confirm('Delete this expense?'))return;
+      DB.expenses=DB.expenses.filter(x=>x.id!==btn.dataset.delExp);saveDB(DB);
+      refreshExpList();refreshExpSummary();
+    }));
+  }
+
+  function refreshExpSummary(){
+    const ym=document.getElementById('exp-month-filter').value;
+    const monthExps=DB.expenses.filter(e=>e.outletId===outletId&&e.date.startsWith(ym));
+    const monthRevenue=DB.entries.filter(e=>e.outletId===outletId&&e.date.startsWith(ym)&&!e.complimentary).reduce((s,e)=>s+e.finalAmount,0);
+    const totalExp=monthExps.reduce((s,e)=>s+e.amount,0);
+    const netProfit=monthRevenue-totalExp;
+    document.getElementById('exp-summary-strip').innerHTML=`
+      <div class="stat-card"><div class="lab">Revenue (Month)</div><div class="val">${rupee(monthRevenue)}</div></div>
+      <div class="stat-card"><div class="lab">Expenses (Month)</div><div class="val">${rupee(totalExp)}</div></div>
+      <div class="stat-card gold"><div class="lab">Net Profit</div><div class="val" style="color:${netProfit>=0?'var(--sage)':'var(--rose)'}">${rupee(netProfit)}</div></div>
+      <div class="stat-card"><div class="lab">Expense Entries</div><div class="val">${monthExps.length}</div></div>
+    `;
+    // Breakdown by category
+    const byCat={};
+    monthExps.forEach(e=>{byCat[e.category]=(byCat[e.category]||0)+e.amount;});
+    const catRows=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+    // Breakdown by payment mode
+    const byMode={};
+    monthExps.forEach(e=>{byMode[e.paymentMode]=(byMode[e.paymentMode]||0)+e.amount;});
+    const modeRows=Object.entries(byMode).sort((a,b)=>b[1]-a[1]);
+    document.getElementById('exp-by-category').innerHTML=(catRows.length||modeRows.length)?`
+      ${catRows.length?`<div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px;margin-top:4px;">By Category</div>
+      ${catRows.map(([cat,amt])=>`
+        <div class="leaderboard-row"><div class="rank" style="font-size:0.8rem;">₹</div><div>${cat}</div><div class="amt">${rupee(amt)}</div></div>
+      `).join('')}`:''}
+      ${modeRows.length?`<div style="font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px;margin-top:18px;">Expense by Payment Mode</div>
+      ${modeRows.map(([mode,amt])=>`
+        <div class="leaderboard-row"><div class="rank" style="font-size:0.8rem;">💳</div><div>${mode}</div><div class="amt">${rupee(amt)}</div></div>
+      `).join('')}`:''}
+    `:'';
+  }
+
+  document.getElementById('exp-date-filter').addEventListener('change',refreshExpList);
+  document.getElementById('exp-month-filter').addEventListener('change',refreshExpSummary);
+  refreshExpList();refreshExpSummary();
+}
+
+/* ─── FINAL REPORT ─── */
+function buildFinalReportText(outletId,dateISO){
+  const outlet=getOutlet(outletId);
+  const dayEntries=DB.entries.filter(e=>e.outletId===outletId&&e.date===dateISO);
+  const paidEntries=dayEntries.filter(e=>!e.complimentary);
+  const comp=dayEntries.filter(e=>e.complimentary).length;
+  const cash=paidEntries.reduce((s,e)=>s+(e.cash||0),0);
+  const online=paidEntries.reduce((s,e)=>s+(e.online||0),0);
+  const card=paidEntries.reduce((s,e)=>s+(e.card||0),0);
+  const roompost=paidEntries.reduce((s,e)=>s+(e.roompost||0),0);
+  const beforeGst=paidEntries.reduce((s,e)=>s+e.beforeGst,0);
+  const gst=paidEntries.reduce((s,e)=>s+e.gst,0);
+  const total=paidEntries.reduce((s,e)=>s+e.finalAmount,0);
+  const dayExpenses=DB.expenses.filter(e=>e.outletId===outletId&&e.date===dateISO);
+  const dayExpTotal=dayExpenses.reduce((s,e)=>s+e.amount,0);
+
+  // Expense by payment mode for the day
+  const expByMode={};
+  dayExpenses.forEach(e=>{expByMode[e.paymentMode]=(expByMode[e.paymentMode]||0)+e.amount;});
+
+  const[y,m]=dateISO.split('-');
+  const monthEntries=DB.entries.filter(e=>e.outletId===outletId&&e.date.startsWith(`${y}-${m}`)&&!e.complimentary);
+  const tillDate=monthEntries.reduce((s,e)=>s+e.finalAmount,0);
+  const monthCash=monthEntries.reduce((s,e)=>s+(e.cash||0),0);
+  const monthOnline=monthEntries.reduce((s,e)=>s+(e.online||0),0);
+  const monthCard=monthEntries.reduce((s,e)=>s+(e.card||0),0);
+  const monthRoompost=monthEntries.reduce((s,e)=>s+(e.roompost||0),0);
+  const daysWithSales=new Set(monthEntries.map(e=>e.date)).size||1;
+  const dailyAvg=tillDate/daysWithSales;
+  const monthName=new Date(dateISO+"T00:00:00").toLocaleString('en-US',{month:'long'});
+  const preparedBy=session.name||'—';
+  const now=new Date();
+  const target=DB.monthlyTargets[outletId]||500000;
+  const showRoomPost=ROOM_POST_OUTLETS.includes(outletId);
+
+  const expModeLines=Object.entries(expByMode).map(([k,v])=>`  • ${k}: ${rupee(v)}`).join('\n');
+
+  return{
+    text:`📊 FINAL SPA SALES REPORT
+🏢 ${outlet.name}
+📅 Date: ${formatDateLabel(dateISO)}
+━━━━━━━━━━━━━━━━━━
+💆 Total Therapies: ${String(dayEntries.length).padStart(2,'0')}
+🎁 Complimentary: ${String(comp).padStart(2,'0')}
+💰 Paid Sessions: ${String(paidEntries.length).padStart(2,'0')}
+
+💳 Revenue by Payment Mode
+• Cash: ${rupee(cash)}
+• Online / UPI: ${rupee(online)}
+• Card: ${rupee(card)}${showRoomPost?`\n• Room Post: ${rupee(roompost)}`:''}
+
+💸 Sales Details:
+• Amount Before GST: ${rupee(beforeGst)}
+• GST (5%): ${rupee(gst)}
+• Total Revenue: ${rupee(total)}
+• Expenses Today: ${rupee(dayExpTotal)}
+• Net Today: ${rupee(total-dayExpTotal)}
+${expByMode&&Object.keys(expByMode).length?`\n📋 Expense by Mode:\n${expModeLines}`:''}
+━━━━━━━━━━━━━━━━━━
+🎯 Monthly Target: ${rupee(target)}
+📈 ${monthName} Performance
+• Till Date Sale: ${rupee(tillDate)}
+• Daily Avg: ${rupee(dailyAvg)}
+• Target Progress: ${Math.min(100,(tillDate/target*100)).toFixed(1)}%
+
+📊 Month Payment Breakdown
+• Cash: ${rupee(monthCash)}
+• Online / UPI: ${rupee(monthOnline)}
+• Card: ${rupee(monthCard)}${showRoomPost?`\n• Room Post: ${rupee(monthRoompost)}`:''}
+━━━━━━━━━━━━━━━━━━
+📈 Total Day Sale: ${rupee(total)}
+🕗 Reported: ${String(now.getHours()%12||12)}:${String(now.getMinutes()).padStart(2,'0')} ${now.getHours()>=12?'PM':'AM'}
+
+Prepared By: ${preparedBy.toUpperCase()}
+Thank You 🙏`,
+    stats:{count:dayEntries.length,comp,paid:paidEntries.length,total,tillDate,dailyAvg,dayExpTotal,target,
+      cash,online,card,roompost,monthCash,monthOnline,monthCard,monthRoompost,showRoomPost}
+  };
+}
+
+function renderFinal(){
+  const outletId=activeOutletId();
+  const el=document.getElementById('view-final');
+  if(!outletId){el.innerHTML=`<div class="empty-state"><p>Select an outlet first.</p></div>`;return;}
+  const outlet=getOutlet(outletId);
+
+  el.innerHTML=`
+    <div class="page-head"><div><h1>Final Sales Report</h1><p>${outlet.name}</p></div></div>
+    <div class="day-controls"><div class="field-sm"><label>Report date</label><input id="final-date-picker" type="date" value="${todayISO()}"></div></div>
+    <div class="final-grid">
+      <div>
+        <div class="stat-cards" id="final-stats"></div>
+        <div id="final-pay-day"></div>
+        <div id="final-pay-month"></div>
+        <div class="panel panel-pad">
+          <div class="panel-head"><span class="num">🎯</span> Monthly Target</div>
+          <div class="target-bar-track"><div class="target-bar-fill" id="target-fill" style="width:0%"></div></div>
+          <div class="target-bar-labels"><span id="target-current">₹0 so far</span><span id="target-goal">Target ₹0</span></div>
+          <div style="margin-top:18px;display:flex;gap:10px;align-items:flex-end;">
+            <div class="field-sm" style="flex:1;"><label>Monthly Target (₹)</label><input id="f-target" type="number" value="${DB.monthlyTargets[outletId]||500000}"></div>
+            <button class="btn btn-ghost" id="save-target-btn">Save</button>
+          </div>
+        </div>
+      </div>
+      <div class="wa-wrap">
+        <div class="wa-header"><div class="wa-avatar">D</div><div><div class="name">Owner's Group</div><div class="status">final report preview</div></div></div>
+        <div class="wa-bubble-wrap"><div class="wa-bubble" id="final-preview">—</div><div class="wa-time" id="final-time-stamp">--:--</div></div>
+        <div class="export-row" style="padding:14px 16px 0;">
+          <button class="btn btn-gold" id="copy-final-btn" style="flex:1;">📋 Copy Final Report</button>
+        </div>
+      </div>
+    </div>
+  `;
+  function refresh(){
+    const dateVal=document.getElementById('final-date-picker').value;
+    const r=buildFinalReportText(outletId,dateVal);
+    document.getElementById('final-preview').textContent=r.text;
+    const now=new Date();
+    document.getElementById('final-time-stamp').textContent=`${String(now.getHours()%12||12)}:${String(now.getMinutes()).padStart(2,'0')} ${now.getHours()>=12?'PM':'AM'}`;
+    document.getElementById('final-stats').innerHTML=`
+      <div class="stat-card gold"><div class="lab">Day Revenue</div><div class="val">${rupee(r.stats.total)}</div></div>
+      <div class="stat-card"><div class="lab">Therapies / Comp</div><div class="val">${r.stats.count} / ${r.stats.comp}</div></div>
+      <div class="stat-card"><div class="lab">Expenses Today</div><div class="val">${rupee(r.stats.dayExpTotal)}</div></div>
+      <div class="stat-card"><div class="lab">Net Today</div><div class="val" style="color:${r.stats.total-r.stats.dayExpTotal>=0?'var(--sage)':'var(--rose)'}">${rupee(r.stats.total-r.stats.dayExpTotal)}</div></div>
+    `;
+    // Daily payment mode breakdown
+    document.getElementById('final-pay-day').innerHTML=`
+      <div class="panel panel-pad" style="margin-bottom:20px;">
+        <div class="panel-head" style="margin-bottom:14px;"><span class="num">💳</span> Daily Revenue by Payment Mode</div>
+        <div class="stat-cards" style="grid-template-columns:repeat(${r.stats.showRoomPost?4:3},1fr);margin-bottom:0;">
+          <div class="stat-card"><div class="lab">💵 Cash</div><div class="val">${rupee(r.stats.cash)}</div></div>
+          <div class="stat-card"><div class="lab">📲 Online / UPI</div><div class="val">${rupee(r.stats.online)}</div></div>
+          <div class="stat-card"><div class="lab">💳 Card</div><div class="val">${rupee(r.stats.card)}</div></div>
+          ${r.stats.showRoomPost?`<div class="stat-card"><div class="lab">🏨 Room Post</div><div class="val">${rupee(r.stats.roompost)}</div></div>`:''}
+        </div>
+      </div>
+    `;
+    // Monthly payment mode breakdown
+    document.getElementById('final-pay-month').innerHTML=`
+      <div class="panel panel-pad" style="margin-bottom:20px;">
+        <div class="panel-head" style="margin-bottom:14px;"><span class="num">📅</span> Month-to-Date Revenue by Payment Mode</div>
+        <div class="stat-cards" style="grid-template-columns:repeat(${r.stats.showRoomPost?4:3},1fr);margin-bottom:0;">
+          <div class="stat-card"><div class="lab">💵 Cash</div><div class="val">${rupee(r.stats.monthCash)}</div></div>
+          <div class="stat-card"><div class="lab">📲 Online / UPI</div><div class="val">${rupee(r.stats.monthOnline)}</div></div>
+          <div class="stat-card"><div class="lab">💳 Card</div><div class="val">${rupee(r.stats.monthCard)}</div></div>
+          ${r.stats.showRoomPost?`<div class="stat-card"><div class="lab">🏨 Room Post</div><div class="val">${rupee(r.stats.monthRoompost)}</div></div>`:''}
+        </div>
+      </div>
+    `;
+    const pct=Math.min(100,(r.stats.tillDate/r.stats.target)*100);
+    document.getElementById('target-fill').style.width=pct.toFixed(1)+'%';
+    document.getElementById('target-current').textContent=rupee(r.stats.tillDate)+' so far';
+    document.getElementById('target-goal').textContent='Target '+rupee(r.stats.target);
+  }
+  document.getElementById('final-date-picker').addEventListener('change',refresh);
+  document.getElementById('copy-final-btn').addEventListener('click',()=>copyText(document.getElementById('final-preview').textContent));
+  document.getElementById('save-target-btn').addEventListener('click',()=>{
+    const v=parseFloat(document.getElementById('f-target').value);
+    if(v>0){DB.monthlyTargets[outletId]=v;saveDB(DB);refresh();showToast('Target updated');}
+  });
+  refresh();
+}
+</script>
+<script>/* ============================================================
+   DHYAVEY WELLNESS GROUP — Analytics + Settings  v2
+   ============================================================ */
+let chartInstances={};
+function destroyCharts(){Object.values(chartInstances).forEach(c=>c&&c.destroy());chartInstances={};}
+function monthsBack(n){
+  const out=[];const d=new Date();
+  for(let i=n-1;i>=0;i--){const dt=new Date(d.getFullYear(),d.getMonth()-i,1);out.push(dt.toISOString().slice(0,7));}
+  return out;
+}
+function monthLabel(ym){const[y,m]=ym.split('-');return new Date(Number(y),Number(m)-1,1).toLocaleString('en-US',{month:'short',year:'2-digit'});}
+
+function renderAnalytics(){
+  destroyCharts();
+  const outletId=activeOutletId();
+  const el=document.getElementById('view-analytics');
+  const groupWide=(session.role==='owner'&&!outletId);
+  const scope=groupWide?DB.entries:DB.entries.filter(e=>e.outletId===outletId);
+  const expScope=groupWide?DB.expenses:DB.expenses.filter(e=>e.outletId===outletId);
+  const scopeLabel=groupWide?'All Outlets (Group)':getOutlet(outletId).name;
+
+  el.innerHTML=`
+    <div class="page-head">
+      <div><h1>${groupWide?'Group Analytics':'Outlet Analytics'}</h1><p>${scopeLabel}</p></div>
+    </div>
+
+    <div class="stat-cards" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px;" id="analytics-kpis"></div>
+
+    <div class="chart-card">
+      <div class="chart-title">Revenue vs Expenses — last 6 months</div>
+      <div class="chart-wrap"><canvas id="chart-trend"></canvas></div>
+    </div>
+
+    ${groupWide?`
+    <div class="chart-card">
+      <div class="chart-title">Outlet comparison — this month</div>
+      <div class="chart-wrap"><canvas id="chart-outlets"></canvas></div>
+    </div>`:''}
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+      <div class="panel panel-pad">
+        <div class="panel-head"><span class="num">★</span> Therapist Leaderboard (this month)</div>
+        <div id="leaderboard"></div>
+      </div>
+      <div class="panel panel-pad">
+        <div class="panel-head"><span class="num">💸</span> Expense Breakdown (this month)</div>
+        <div id="expense-breakdown"></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+      <div class="panel panel-pad">
+        <div class="panel-head"><span class="num">💳</span> Revenue by Payment Mode (this month)</div>
+        <div id="pay-mode-month"></div>
+      </div>
+      <div class="panel panel-pad">
+        <div class="panel-head"><span class="num">📋</span> Expenses by Payment Mode (this month)</div>
+        <div id="exp-mode-month"></div>
+      </div>
+    </div>
+
+    <div class="panel panel-pad" style="margin-bottom:20px;">
+      <div class="panel-head"><span class="num">📅</span> Yearly Summary (${new Date().getFullYear()})</div>
+      <div id="yearly-summary"></div>
+    </div>
+
+    ${groupWide?`
+    <div class="panel panel-pad" style="margin-bottom:20px;">
+      <div class="panel-head"><span class="num">🏢</span> Per-Outlet Monthly Detail</div>
+      <div id="outlet-detail-table"></div>
+    </div>`:''}
+
+    <div class="panel panel-pad">
+      <div class="panel-head"><span class="num">⬇</span> Export Reports</div>
+      <p style="font-size:0.85rem;color:var(--ink-soft);margin-bottom:14px;">Download as Excel — open directly or import into Google Sheets.</p>
+      <div class="export-row">
+        <button class="btn btn-gold" id="export-month-btn">Export This Month</button>
+        <button class="btn btn-ghost" id="export-year-btn">Export Full Year</button>
+        <button class="btn btn-ghost" id="export-expenses-btn">Export Expenses</button>
+        ${groupWide?'<button class="btn btn-ghost" id="export-all-btn">Export All Outlets</button>':''}
+      </div>
+    </div>
+  `;
+
+  const ymNow=todayISO().slice(0,7);
+  const yearNow=String(new Date().getFullYear());
+  const monthScope=scope.filter(e=>e.date.startsWith(ymNow)&&!e.complimentary);
+  const monthExpScope=expScope.filter(e=>e.date.startsWith(ymNow));
+  const yearScope=scope.filter(e=>e.date.startsWith(yearNow)&&!e.complimentary);
+  const yearExpScope=expScope.filter(e=>e.date.startsWith(yearNow));
+
+  const monthRev=monthScope.reduce((s,e)=>s+e.finalAmount,0);
+  const monthExp=monthExpScope.reduce((s,e)=>s+e.amount,0);
+  const yearRev=yearScope.reduce((s,e)=>s+e.finalAmount,0);
+
+  document.getElementById('analytics-kpis').innerHTML=`
+    <div class="stat-card gold"><div class="lab">Revenue (This Month)</div><div class="val">${rupee(monthRev)}</div></div>
+    <div class="stat-card"><div class="lab">Expenses (This Month)</div><div class="val">${rupee(monthExp)}</div></div>
+    <div class="stat-card"><div class="lab">Net Profit (This Month)</div><div class="val" style="color:${monthRev-monthExp>=0?'var(--sage)':'var(--rose)'}">${rupee(monthRev-monthExp)}</div></div>
+    <div class="stat-card"><div class="lab">Revenue (This Year)</div><div class="val">${rupee(yearRev)}</div></div>
+  `;
+
+  // Revenue vs Expenses 6-month trend
+  const months=monthsBack(6);
+  const trendRev=months.map(ym=>scope.filter(e=>e.date.startsWith(ym)&&!e.complimentary).reduce((s,e)=>s+e.finalAmount,0));
+  const trendExp=months.map(ym=>expScope.filter(e=>e.date.startsWith(ym)).reduce((s,e)=>s+e.amount,0));
+  chartInstances.trend=new Chart(document.getElementById('chart-trend'),{
+    type:'bar',
+    data:{labels:months.map(monthLabel),datasets:[
+      {label:'Revenue',data:trendRev,backgroundColor:'rgba(26,74,74,0.75)',borderRadius:5},
+      {label:'Expenses',data:trendExp,backgroundColor:'rgba(185,105,95,0.65)',borderRadius:5}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:true},tooltip:{callbacks:{label:ctx=>rupee(ctx.parsed.y)}}},
+      scales:{y:{ticks:{callback:v=>'₹'+(v/1000)+'k'},grid:{color:'rgba(26,74,74,0.06)'}},x:{grid:{display:false}}}
+    }
+  });
+
+  // Outlet comparison
+  if(groupWide){
+    const outletRevs=OUTLETS.map(o=>DB.entries.filter(e=>e.outletId===o.id&&e.date.startsWith(ymNow)&&!e.complimentary).reduce((s,e)=>s+e.finalAmount,0));
+    const outletExps=OUTLETS.map(o=>DB.expenses.filter(e=>e.outletId===o.id&&e.date.startsWith(ymNow)).reduce((s,e)=>s+e.amount,0));
+    chartInstances.outlets=new Chart(document.getElementById('chart-outlets'),{
+      type:'bar',
+      data:{labels:OUTLETS.map(o=>o.city+' – '+o.name.split(' ')[0]),datasets:[
+        {label:'Revenue',data:outletRevs,backgroundColor:'rgba(26,74,74,0.75)',borderRadius:5},
+        {label:'Expenses',data:outletExps,backgroundColor:'rgba(185,105,95,0.65)',borderRadius:5}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:true},tooltip:{callbacks:{label:ctx=>rupee(ctx.parsed.y)}}},
+        scales:{y:{ticks:{callback:v=>'₹'+(v/1000)+'k'},grid:{color:'rgba(26,74,74,0.06)'}},x:{grid:{display:false}}}
+      }
+    });
+
+    // Per-outlet monthly detail table
+    const rows=OUTLETS.map(o=>{
+      const rev=DB.entries.filter(e=>e.outletId===o.id&&e.date.startsWith(ymNow)&&!e.complimentary).reduce((s,e)=>s+e.finalAmount,0);
+      const exp=DB.expenses.filter(e=>e.outletId===o.id&&e.date.startsWith(ymNow)).reduce((s,e)=>s+e.amount,0);
+      const tgt=DB.monthlyTargets[o.id]||500000;
+      const profit=rev-exp;
+      const pct=Math.min(100,(rev/tgt*100));
+      return `<tr>
+        <td style="font-weight:600;">${o.name}</td>
+        <td style="color:var(--teal-800);font-weight:700;">${rupee(rev)}</td>
+        <td>${rupee(exp)}</td>
+        <td style="color:${profit>=0?'#3a7a3a':'var(--rose)'};font-weight:700;">${rupee(profit)}</td>
+        <td>${rupee(tgt)}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="bar-track" style="flex:1;height:6px;"><div class="bar-fill" style="width:${pct.toFixed(0)}%;"></div></div>
+            <span style="font-size:0.8rem;font-weight:700;min-width:38px;">${pct.toFixed(0)}%</span>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+    document.getElementById('outlet-detail-table').innerHTML=`
+      <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+        <thead><tr style="border-bottom:1px solid var(--line);">
+          <th style="text-align:left;padding:8px 6px;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-soft);">Outlet</th>
+          <th style="text-align:left;padding:8px 6px;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-soft);">Revenue</th>
+          <th style="text-align:left;padding:8px 6px;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-soft);">Expenses</th>
+          <th style="text-align:left;padding:8px 6px;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-soft);">Net Profit</th>
+          <th style="text-align:left;padding:8px 6px;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-soft);">Target</th>
+          <th style="text-align:left;padding:8px 6px;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-soft);">Progress</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+
+  // Therapist leaderboard
+  const byTherapist={};
+  monthScope.forEach(e=>{byTherapist[e.therapist]=(byTherapist[e.therapist]||0)+e.finalAmount;});
+  const ranked=Object.entries(byTherapist).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('leaderboard').innerHTML=ranked.length?ranked.map(([name,total],i)=>`
+    <div class="leaderboard-row"><div class="rank">#${i+1}</div><div>${name}</div><div class="amt">${rupee(total)}</div></div>
+  `).join(''):`<p style="color:var(--ink-soft);font-size:0.88rem;">No data yet.</p>`;
+
+  // Expense breakdown by category
+  const byCat={};
+  monthExpScope.forEach(e=>{byCat[e.category]=(byCat[e.category]||0)+e.amount;});
+  const catRanked=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('expense-breakdown').innerHTML=catRanked.length?catRanked.map(([cat,amt])=>`
+    <div class="leaderboard-row"><div class="rank" style="font-size:0.75rem;">₹</div><div>${cat}</div><div class="amt">${rupee(amt)}</div></div>
+  `).join(''):`<p style="color:var(--ink-soft);font-size:0.88rem;">No expenses this month.</p>`;
+
+  // Revenue by payment mode (this month)
+  const mCash=monthScope.reduce((s,e)=>s+(e.cash||0),0);
+  const mOnline=monthScope.reduce((s,e)=>s+(e.online||0),0);
+  const mCard=monthScope.reduce((s,e)=>s+(e.card||0),0);
+  const mRoompost=monthScope.reduce((s,e)=>s+(e.roompost||0),0);
+  const hasRoomPost=(!outletId)||ROOM_POST_OUTLETS.includes(outletId);
+  const payModes=[['💵 Cash',mCash],['📲 Online / UPI',mOnline],['💳 Card',mCard]];
+  if(hasRoomPost) payModes.push(['🏨 Room Post',mRoompost]);
+  document.getElementById('pay-mode-month').innerHTML=payModes.map(([label,amt])=>`
+    <div class="leaderboard-row"><div class="rank" style="font-size:0.75rem;">₹</div><div>${label}</div><div class="amt">${rupee(amt)}</div></div>
+  `).join('') || `<p style="color:var(--ink-soft);font-size:0.88rem;">No revenue this month.</p>`;
+
+  // Expense by payment mode (this month)
+  const expByMode={};
+  monthExpScope.forEach(e=>{expByMode[e.paymentMode]=(expByMode[e.paymentMode]||0)+e.amount;});
+  const expModeRanked=Object.entries(expByMode).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('exp-mode-month').innerHTML=expModeRanked.length?expModeRanked.map(([mode,amt])=>`
+    <div class="leaderboard-row"><div class="rank" style="font-size:0.75rem;">💳</div><div>${mode}</div><div class="amt">${rupee(amt)}</div></div>
+  `).join(''):`<p style="color:var(--ink-soft);font-size:0.88rem;">No expenses this month.</p>`;
+
+  // Yearly summary
+  const monthsActive=new Set(yearScope.map(e=>e.date.slice(0,7))).size||1;
+  const yearExpTotal=yearExpScope.reduce((s,e)=>s+e.amount,0);
+  const yCash=yearScope.reduce((s,e)=>s+(e.cash||0),0);
+  const yOnline=yearScope.reduce((s,e)=>s+(e.online||0),0);
+  const yCard=yearScope.reduce((s,e)=>s+(e.card||0),0);
+  const yRoompost=yearScope.reduce((s,e)=>s+(e.roompost||0),0);
+  const yExpByMode={};
+  yearExpScope.forEach(e=>{yExpByMode[e.paymentMode]=(yExpByMode[e.paymentMode]||0)+e.amount;});
+  document.getElementById('yearly-summary').innerHTML=`
+    <div class="leaderboard-row"><div></div><div>Total Revenue (${yearNow})</div><div class="amt">${rupee(yearRev)}</div></div>
+    <div class="leaderboard-row"><div></div><div>Total Expenses (${yearNow})</div><div class="amt">${rupee(yearExpTotal)}</div></div>
+    <div class="leaderboard-row"><div></div><div>Net Profit (${yearNow})</div><div class="amt" style="color:${yearRev-yearExpTotal>=0?'var(--sage)':'var(--rose)'}">${rupee(yearRev-yearExpTotal)}</div></div>
+    <div class="leaderboard-row"><div></div><div>Total Therapies</div><div class="amt">${yearScope.length}</div></div>
+    <div class="leaderboard-row"><div></div><div>Avg Monthly Revenue</div><div class="amt">${rupee(yearRev/monthsActive)}</div></div>
+    <div style="margin-top:18px;font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px;">Yearly Revenue by Payment Mode</div>
+    <div class="leaderboard-row"><div class="rank" style="font-size:0.75rem;">₹</div><div>💵 Cash</div><div class="amt">${rupee(yCash)}</div></div>
+    <div class="leaderboard-row"><div class="rank" style="font-size:0.75rem;">₹</div><div>📲 Online / UPI</div><div class="amt">${rupee(yOnline)}</div></div>
+    <div class="leaderboard-row"><div class="rank" style="font-size:0.75rem;">₹</div><div>💳 Card</div><div class="amt">${rupee(yCard)}</div></div>
+    ${hasRoomPost?`<div class="leaderboard-row"><div class="rank" style="font-size:0.75rem;">₹</div><div>🏨 Room Post</div><div class="amt">${rupee(yRoompost)}</div></div>`:''}
+    ${Object.keys(yExpByMode).length?`<div style="margin-top:18px;font-size:0.75rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px;">Yearly Expenses by Payment Mode</div>
+    ${Object.entries(yExpByMode).sort((a,b)=>b[1]-a[1]).map(([mode,amt])=>`<div class="leaderboard-row"><div class="rank" style="font-size:0.75rem;">💳</div><div>${mode}</div><div class="amt">${rupee(amt)}</div></div>`).join('')}`:''}
+  `;
+
+  // Exports
+  document.getElementById('export-month-btn').addEventListener('click',()=>exportToExcel(monthScope,`Revenue_${scopeLabel}_${ymNow}`,'Revenue'));
+  document.getElementById('export-year-btn').addEventListener('click',()=>exportToExcel(yearScope,`Revenue_${scopeLabel}_${yearNow}`,'Revenue'));
+  document.getElementById('export-expenses-btn').addEventListener('click',()=>exportExpensesToExcel(monthExpScope,`Expenses_${scopeLabel}_${ymNow}`));
+  const allBtn=document.getElementById('export-all-btn');
+  if(allBtn) allBtn.addEventListener('click',()=>exportAllOutletsToExcel());
+}
+
+function entriesToSheetRows(entries){
+  return entries.map(e=>({
+    Date:e.date, Outlet:getOutlet(e.outletId).name, "Therapy No":e.therapyNo, Guest:e.guest,
+    Contact:e.contact, Room:e.room, Therapist:e.therapist, Therapy:e.therapy, "Duration (min)":e.duration,
+    "In Time":formatTime12(e.intime), "Out Time":formatTime12(e.outtime),
+    "Discount Type":e.discountType, "Discount Value":e.discountValue, "Discount (₹)":Math.round(e.discountAmount),
+    "Before GST":Math.round(e.beforeGst), "GST":Math.round(e.gst), "Total Amount":Math.round(e.finalAmount),
+    Cash:Math.round(e.cash), Online:Math.round(e.online), Card:Math.round(e.card), "Room Post":Math.round(e.roompost),
+    Complimentary:e.complimentary?'Yes':'No', "Prepared By":e.preparedBy
+  }));
+}
+function expensesToSheetRows(expenses){
+  return expenses.map(e=>({
+    Date:e.date, Outlet:getOutlet(e.outletId).name, Category:e.category, Description:e.description,
+    "Amount (₹)":Math.round(e.amount), "Payment Mode":e.paymentMode, "Added By":e.addedBy
+  }));
+}
+function exportToExcel(entries,filename){
+  const rows=entriesToSheetRows(entries);
+  if(!rows.length){showToast('No data to export');return;}
+  const ws=XLSX.utils.json_to_sheet(rows);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Revenue');
+  XLSX.writeFile(wb,filename+'.xlsx');
+  showToast('Exported ✓');
+}
+function exportExpensesToExcel(expenses,filename){
+  const rows=expensesToSheetRows(expenses);
+  if(!rows.length){showToast('No expenses to export');return;}
+  const ws=XLSX.utils.json_to_sheet(rows);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Expenses');
+  XLSX.writeFile(wb,filename+'.xlsx');
+  showToast('Exported ✓');
+}
+function exportAllOutletsToExcel(){
+  const ymNow=todayISO().slice(0,7);
+  const wb=XLSX.utils.book_new();
+  OUTLETS.forEach(o=>{
+    const revRows=entriesToSheetRows(DB.entries.filter(e=>e.outletId===o.id&&e.date.startsWith(ymNow)));
+    const expRows=expensesToSheetRows(DB.expenses.filter(e=>e.outletId===o.id&&e.date.startsWith(ymNow)));
+    if(revRows.length) XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(revRows),o.city+'_Rev');
+    if(expRows.length) XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(expRows),o.city+'_Exp');
+  });
+  if(!wb.SheetNames.length){showToast('No data this month');return;}
+  XLSX.writeFile(wb,'Dhyavey_Group_'+ymNow+'.xlsx');
+  showToast('Full group export done ✓');
+}
+
+/* ─── SETTINGS ─── */
+function renderSettings(){
+  const outletId=activeOutletId();
+  const el=document.getElementById('view-settings');
+  if(outletId) renderOutletSettings(el,outletId);
+  else renderGroupSettings(el);
+}
+function renderGroupSettings(el){
+  el.innerHTML=`
+    <div class="page-head"><div><h1>Group Settings</h1><p>Owner PIN, manager access, and monthly targets</p></div></div>
+
+    <div class="panel panel-pad settings-card" style="margin-bottom:20px;">
+      <div class="panel-head"><span class="num">🔒</span> Owner PIN</div>
+      <div class="settings-row">
+        <div><div class="lab">Owner Login PIN</div><div class="desc">Used by all owner accounts.</div></div>
+        <input id="change-owner-pin" type="password" maxlength="6" placeholder="New PIN" style="width:120px;padding:9px 12px;border-radius:9px;border:1.5px solid var(--line);">
+      </div>
+      <div style="margin-top:14px;text-align:right;"><button class="btn btn-primary" id="save-owner-pin-btn">Update PIN</button></div>
+    </div>
+
+    <div class="panel panel-pad settings-card" style="margin-bottom:20px;">
+      <div class="panel-head"><span class="num">🏢</span> Outlet Manager PINs</div>
+      <table class="menu-table"><thead><tr><th>Outlet</th><th>Manager PIN</th><th>Registered Names</th></tr></thead>
+      <tbody>${OUTLETS.map(o=>`
+        <tr>
+          <td>${o.name}</td>
+          <td><input data-pin-outlet="${o.id}" type="text" value="${DB.managers[o.id].pin}" style="width:100px;"></td>
+          <td style="font-size:0.82rem;color:var(--ink-soft);">${(DB.managers[o.id].names||[]).join(', ')||'—'}</td>
+        </tr>`).join('')}</tbody></table>
+      <div style="margin-top:14px;text-align:right;"><button class="btn btn-ghost" id="save-mgr-pins-btn">Save All PINs</button></div>
+    </div>
+
+    <div class="panel panel-pad settings-card" style="margin-bottom:20px;">
+      <div class="panel-head"><span class="num">🎯</span> Monthly Targets</div>
+      <table class="menu-table"><thead><tr><th>Outlet</th><th>Target (₹)</th></tr></thead>
+      <tbody>${OUTLETS.map(o=>`
+        <tr><td>${o.name}</td><td><input data-target-outlet="${o.id}" type="number" value="${DB.monthlyTargets[o.id]||500000}" style="width:140px;"></td></tr>`).join('')}</tbody></table>
+      <div style="margin-top:14px;text-align:right;"><button class="btn btn-ghost" id="save-targets-btn">Save All Targets</button></div>
+    </div>
+
+    <div class="panel panel-pad settings-card">
+      <div class="panel-head"><span class="num">⚠</span> Data Management</div>
+      <div class="settings-row">
+        <div><div class="lab">Export full database backup</div><div class="desc">Download all data as JSON for safekeeping.</div></div>
+        <button class="btn btn-ghost" id="backup-btn">Download Backup</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('save-owner-pin-btn').addEventListener('click',()=>{
+    const v=document.getElementById('change-owner-pin').value.trim();
+    if(v.length>=4){DB.ownerPin=v;saveDB(DB);document.getElementById('change-owner-pin').value='';showToast('Owner PIN updated');}
+    else showToast('PIN must be at least 4 digits');
+  });
+  document.getElementById('save-mgr-pins-btn').addEventListener('click',()=>{
+    document.querySelectorAll('[data-pin-outlet]').forEach(inp=>{DB.managers[inp.dataset.pinOutlet].pin=inp.value.trim();});
+    saveDB(DB);showToast('Manager PINs updated');
+  });
+  document.getElementById('save-targets-btn').addEventListener('click',()=>{
+    document.querySelectorAll('[data-target-outlet]').forEach(inp=>{DB.monthlyTargets[inp.dataset.targetOutlet]=parseFloat(inp.value)||500000;});
+    saveDB(DB);showToast('Targets updated');
+  });
+  document.getElementById('backup-btn').addEventListener('click',()=>{
+    const data=JSON.stringify(DB,null,2);
+    const a=document.createElement('a');
+    a.href='data:application/json;charset=utf-8,'+encodeURIComponent(data);
+    a.download='dhyavey_backup_'+todayISO()+'.json';
+    a.click();showToast('Backup downloaded ✓');
+  });
+}
+function renderOutletSettings(el,outletId){
+  const outlet=getOutlet(outletId);
+  const menu=getMenuForOutlet(DB,outletId);
+  const therapists=DB.therapists[outletId]||[];
+  function menuRowsHtml(menuArr){
+    return menuArr.map((m,mi)=>Object.entries(m.durations).map(([dur,price])=>`
+      <tr>
+        <td><input data-field="name" data-mi="${mi}" value="${m.name}"></td>
+        <td><input data-field="duration" data-mi="${mi}" type="number" value="${dur}"></td>
+        <td><input data-field="price" data-mi="${mi}" type="number" value="${price}"></td>
+        <td><button class="del" data-remove-row style="color:var(--rose);background:none;border:none;cursor:pointer;">✕</button></td>
+      </tr>`).join('')).join('');
+  }
+  el.innerHTML=`
+    <div class="page-head"><div><h1>${outlet.name} — Settings</h1><p>Menu, therapists, and outlet-specific configuration</p></div></div>
+    <div class="panel panel-pad settings-card" style="margin-bottom:20px;max-width:900px;">
+      <div class="panel-head"><span class="num">📋</span> Therapy Menu</div>
+      <table class="menu-table" id="menu-edit-table">
+        <thead><tr><th>Therapy Name</th><th>Duration (min)</th><th>Price (₹, before GST)</th><th></th></tr></thead>
+        <tbody>${menuRowsHtml(menu)}</tbody>
+      </table>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-ghost" id="add-menu-row-btn">+ Add Row</button>
+        <button class="btn btn-primary" id="save-menu-btn">Save Menu</button>
+      </div>
+    </div>
+    <div class="panel panel-pad settings-card" style="margin-bottom:20px;">
+      <div class="panel-head"><span class="num">💆</span> Therapists</div>
+      <div id="therapist-list">${therapists.map(t=>`
+        <div class="settings-row"><div class="lab">${t}</div>
+          <button class="del" data-remove-therapist="${t}" style="color:var(--rose);background:none;border:none;cursor:pointer;font-weight:700;">Remove</button>
+        </div>`).join('')}</div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <input id="new-therapist-input" type="text" placeholder="Add therapist name…" style="flex:1;padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);">
+        <button class="btn btn-primary" id="add-therapist-btn">Add</button>
+      </div>
+    </div>
+    <div class="panel panel-pad settings-card">
+      <div class="panel-head"><span class="num">⚠</span> Data</div>
+      <div class="settings-row" style="border-bottom:none;">
+        <div><div class="lab">Clear all data for this outlet</div><div class="desc">Permanently removes all entries and expenses for ${outlet.name}.</div></div>
+        <button class="btn btn-danger" id="clear-outlet-data-btn">Clear ${outlet.name} Data</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('add-menu-row-btn').addEventListener('click',()=>{
+    const tbody=document.querySelector('#menu-edit-table tbody');
+    const row=document.createElement('tr');
+    row.innerHTML=`<td><input data-field="name" value=""></td><td><input data-field="duration" type="number" value="60"></td><td><input data-field="price" type="number" value="0"></td><td><button class="del" data-remove-row style="color:var(--rose);background:none;border:none;cursor:pointer;">✕</button></td>`;
+    tbody.appendChild(row);
+    row.querySelector('[data-remove-row]').addEventListener('click',()=>row.remove());
+  });
+  document.querySelectorAll('[data-remove-row]').forEach(btn=>btn.addEventListener('click',e=>e.target.closest('tr').remove()));
+  document.getElementById('save-menu-btn').addEventListener('click',()=>{
+    const rows=document.querySelectorAll('#menu-edit-table tbody tr');
+    const grouped={};
+    rows.forEach(row=>{
+      const name=row.querySelector('[data-field="name"]').value.trim();
+      const duration=row.querySelector('[data-field="duration"]').value;
+      const price=row.querySelector('[data-field="price"]').value;
+      if(!name||!duration||!price) return;
+      if(!grouped[name]) grouped[name]={};
+      grouped[name][duration]=Number(price);
+    });
+    const newMenu=Object.entries(grouped).map(([name,durations])=>({name,durations}));
+    if(!newMenu.length){showToast('Menu cannot be empty');return;}
+    DB.menuOverrides[outletId]=newMenu;saveDB(DB);showToast('Menu saved');renderSettings();
+  });
+  document.getElementById('add-therapist-btn').addEventListener('click',()=>{
+    const v=document.getElementById('new-therapist-input').value.trim();
+    if(v&&!DB.therapists[outletId].includes(v)){DB.therapists[outletId].push(v);saveDB(DB);renderSettings();showToast('Therapist added');}
+  });
+  document.querySelectorAll('[data-remove-therapist]').forEach(btn=>btn.addEventListener('click',()=>{
+    DB.therapists[outletId]=DB.therapists[outletId].filter(t=>t!==btn.dataset.removeTherapist);saveDB(DB);renderSettings();
+  }));
+  document.getElementById('clear-outlet-data-btn').addEventListener('click',()=>{
+    if(!confirm(`This will permanently delete ALL entries and expenses for ${outlet.name}. Are you sure?`)) return;
+    DB.entries=DB.entries.filter(e=>e.outletId!==outletId);
+    DB.expenses=DB.expenses.filter(e=>e.outletId!==outletId);
+    saveDB(DB);showToast('Outlet data cleared');
+  });
+}
+</script>
+</body>
+</html>
